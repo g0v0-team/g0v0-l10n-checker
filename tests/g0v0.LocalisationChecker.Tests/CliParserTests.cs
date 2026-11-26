@@ -15,8 +15,8 @@ public class CliParserTests
     {
         CliOptions options = CliParser.Parse([]);
 
-        Assert.That(options.OsuRoot, Is.EqualTo(CliOptions.DefaultOsuRoot));
-        Assert.That(options.ResourcesRoot, Is.EqualTo(CliOptions.DefaultResourcesRoot));
+        Assert.That(options.OsuRoot, Is.EqualTo(CliOptions.DEFAULT_OSU_ROOT));
+        Assert.That(options.ResourcesRoot, Is.EqualTo(CliOptions.DEFAULT_RESOURCES_ROOT));
         Assert.That(options.Color, Is.EqualTo(ColorMode.Auto));
         Assert.That(options.Format, Is.EqualTo(OutputFormat.Auto));
         Assert.That(options.MinSeverity, Is.EqualTo(Severity.Info));
@@ -64,7 +64,7 @@ public class CliParserTests
     {
         CliOptions options = CliParser.Parse(["--ignore-rule", "l10n008", "--severity", "l10n005=warning"]);
 
-        Assert.That(options.IgnoreRules, Is.EqualTo(new[] { "L10N008" }));
+        Assert.That(options.IgnoreRules, Is.EqualTo(["L10N008"]));
         Assert.That(options.SeverityOverrides["L10N005"], Is.EqualTo(Severity.Warning));
     }
 

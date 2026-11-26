@@ -12,9 +12,9 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class KeyNamingChecker : IChecker
 {
-    private static readonly Regex snakeCase = new(@"^[a-z0-9_]+(\.[a-z0-9_]+)*$", RegexOptions.Compiled);
+    private static readonly Regex snake_case = new(@"^[a-z0-9_]+(\.[a-z0-9_]+)*$", RegexOptions.Compiled);
 
-    public string RuleId => RuleIds.KeyNamingViolation;
+    public string RuleId => RuleIds.KEY_NAMING_VIOLATION;
 
     public Severity DefaultSeverity => Severity.Warning;
 
@@ -29,7 +29,7 @@ internal sealed class KeyNamingChecker : IChecker
 
             foreach (ResourceEntry entry in resource.Entries)
             {
-                if (snakeCase.IsMatch(entry.Name))
+                if (snake_case.IsMatch(entry.Name))
                     continue;
 
                 yield return new Diagnostic(

@@ -16,7 +16,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </remarks>
 internal sealed class PrefixMismatchChecker : IChecker
 {
-    public string RuleId => RuleIds.PrefixMismatch;
+    public string RuleId => RuleIds.PREFIX_MISMATCH;
 
     public Severity DefaultSeverity => Severity.Error;
 
@@ -59,6 +59,7 @@ internal sealed class PrefixMismatchChecker : IChecker
                     $"prefix '{cls.Prefix}' does not match any resource; expected '{outcome.Suggested.ResourceName}'",
                     Key: cls.Prefix,
                     Suggestion: outcome.Suggested.ResourceName);
+
                 continue;
             }
 

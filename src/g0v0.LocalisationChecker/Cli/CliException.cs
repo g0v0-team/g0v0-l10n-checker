@@ -4,10 +4,4 @@
 namespace g0v0.LocalisationChecker.Cli;
 
 /// <summary>Thrown for anything wrong with the command line itself. Maps to exit code 2.</summary>
-internal sealed class CliException : Exception
-{
-    public CliException(string message)
-        : base(message)
-    {
-    }
-}
+internal sealed class CliException(string message) : Exception(message);

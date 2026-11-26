@@ -28,18 +28,18 @@ internal enum FailOn
 internal sealed class CliOptions
 {
     /// <summary>Convenience default for a local development machine; CI must pass this explicitly.</summary>
-    public const string DefaultOsuRoot = "D:/Projects/osu";
+    public const string DEFAULT_OSU_ROOT = "D:/Projects/osu";
 
-    public const string DefaultResourcesRoot = "D:/Projects/osu-resources";
+    public const string DEFAULT_RESOURCES_ROOT = "D:/Projects/osu-resources";
 
     /// <summary>Name of the baseline file picked up automatically from the working directory.</summary>
-    public const string DefaultBaselineFileName = ".localisation-baseline.json";
+    public const string DEFAULT_BASELINE_FILE_NAME = ".localisation-baseline.json";
 
     public string OsuRoot { get; set; } =
-        Environment.GetEnvironmentVariable("G0V0_OSU_PATH") ?? DefaultOsuRoot;
+        Environment.GetEnvironmentVariable("G0V0_OSU_PATH") ?? DEFAULT_OSU_ROOT;
 
     public string ResourcesRoot { get; set; } =
-        Environment.GetEnvironmentVariable("G0V0_RESOURCES_PATH") ?? DefaultResourcesRoot;
+        Environment.GetEnvironmentVariable("G0V0_RESOURCES_PATH") ?? DEFAULT_RESOURCES_ROOT;
 
     public List<ExtraResxFolder> ExtraResx { get; } = [];
 

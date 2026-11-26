@@ -24,7 +24,7 @@ public class LocalisationMatcherTests
 
         ResourceFile resource = Fixture.Resource($"{ns}.HUD.ColourHitError", ["judgement_count"], "HUD");
 
-        MatchOutcome outcome = Match(cls, resource);
+        MatchOutcome outcome = match(cls, resource);
 
         Assert.That(outcome.Exact, Is.SameAs(resource));
         Assert.That(outcome.Suggested, Is.Null);
@@ -42,7 +42,7 @@ public class LocalisationMatcherTests
 
         ResourceFile resource = Fixture.Resource($"{ns}.HUD.SpectatorList", ["spectator_count"], "HUD");
 
-        MatchOutcome outcome = Match(cls, resource);
+        MatchOutcome outcome = match(cls, resource);
 
         Assert.That(outcome.Exact, Is.Null);
         Assert.That(outcome.Suggested, Is.SameAs(resource));
@@ -59,7 +59,7 @@ public class LocalisationMatcherTests
 
         ResourceFile unrelated = Fixture.Resource($"{ns}.Common", ["back"]);
 
-        MatchOutcome outcome = Match(cls, unrelated);
+        MatchOutcome outcome = match(cls, unrelated);
 
         Assert.That(outcome.Exact, Is.Null);
         Assert.That(outcome.Suggested, Is.Null);
@@ -83,7 +83,7 @@ public class LocalisationMatcherTests
         ResourceFile wrong = Fixture.Resource($"{ns}.Osu.OsuEditor", ["slider_tool"], "Osu");
         ResourceFile right = Fixture.Resource($"{ns}.Taiko.OsuEditor", ["hit_tool", "drum_roll_tool", "swell_tool"], "Taiko");
 
-        MatchOutcome outcome = Match(cls, wrong, right);
+        MatchOutcome outcome = match(cls, wrong, right);
 
         Assert.That(outcome.Exact, Is.SameAs(wrong));
         Assert.That(outcome.Suspect, Is.SameAs(right));
@@ -101,13 +101,13 @@ public class LocalisationMatcherTests
         ResourceFile first = Fixture.Resource($"{ns}.X.Foo", ["a"], "X");
         ResourceFile second = Fixture.Resource($"{ns}.X.FooStrings", ["a"], "X");
 
-        MatchOutcome outcome = Match(cls, first, second);
+        MatchOutcome outcome = match(cls, first, second);
 
         Assert.That(outcome.Exact, Is.Null);
         Assert.That(outcome.Suggested, Is.Null);
         Assert.That(outcome.Ambiguous, Is.True);
     }
 
-    private static MatchOutcome Match(LocalisationClass cls, params ResourceFile[] resources)
+    private static MatchOutcome match(LocalisationClass cls, params ResourceFile[] resources)
         => LocalisationMatcher.Match([cls], resources)[cls];
 }

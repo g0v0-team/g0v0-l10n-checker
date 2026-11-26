@@ -27,24 +27,28 @@ namespace g0v0.LocalisationChecker.Output;
 ///   known issues would defeat the point of putting them in a list you can triage. The baseline
 ///   stays what it always was for CI: the merge gate.
 /// </summary>
-internal sealed class SarifReporter : IReporter
+/// <param name="source">
+/// Which side of the cross-check this report describes. Its file paths are the ones that resolve
+/// inside the repository being scanned.
+/// </param>
+internal sealed class SarifReporter(DiagnosticSource source) : IReporter
 {
     private const string schema = "https://json.schemastore.org/sarif-2.1.0.json";
-    private const string sarifVersion = "2.1.0";
+    private const string sarif_version = "2.1.0";
 
     /// <summary>
     /// The repository this tool lives in. It is spelled out because the slug deliberately does not
     /// match <see cref="VersionInfo.Product"/> (see the README), so it cannot be derived from it.
     /// </summary>
-    private const string repositoryUrl = "https://github.com/GooGuTeam/g0v0-l10n-checker";
+    private const string repository_url = "https://github.com/GooGuTeam/g0v0-l10n-checker";
 
     /// <summary>
     /// How many of the 64 SHA-256 hex digits go into a fingerprint. The reference implementation in
     /// <c>codeql-action</c> emits 16, so the same length is used here.
     /// </summary>
-    private const int fingerprintLength = 16;
+    private const int fingerprint_length = 16;
 
-    private static readonly JsonSerializerOptions serialiserOptions = new()
+    private static readonly JsonSerializerOptions serialiser_options = new()
     {
         WriteIndented = true,
         // See JsonReporter: the platform default would make the same report CRLF on Windows and LF on
@@ -55,20 +59,12 @@ internal sealed class SarifReporter : IReporter
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    private readonly DiagnosticSource source;
-
-    /// <param name="source">
-    /// Which side of the cross-check this report describes. Its file paths are the ones that resolve
-    /// inside the repository being scanned.
-    /// </param>
-    public SarifReporter(DiagnosticSource source) => this.source = source;
-
     public void Report(IReadOnlyList<Diagnostic> diagnostics, ReportSummary summary, TextWriter writer)
     {
         // summary counts what the console reporters print; a SARIF file carries alerts only.
 
-        List<Diagnostic> selected = diagnostics.Where(diagnostic => diagnostic.Source == source).ToList();
-        selected.Sort(Compare);
+        var selected = diagnostics.Where(diagnostic => diagnostic.Source == source).ToList();
+        selected.Sort(compare);
 
         JsonArray rules = new();
         var ruleIndex = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -101,7 +97,7 @@ internal sealed class SarifReporter : IReporter
                 {
                     ["name"] = VersionInfo.Product,
                     ["version"] = VersionInfo.Version,
-                    ["informationUri"] = repositoryUrl,
+                    ["informationUri"] = repository_url,
                     ["rules"] = rules,
                 },
             },
@@ -111,11 +107,11 @@ internal sealed class SarifReporter : IReporter
         var root = new JsonObject
         {
             ["$schema"] = schema,
-            ["version"] = sarifVersion,
+            ["version"] = sarif_version,
             ["runs"] = new JsonArray { run },
         };
 
-        writer.WriteLine(root.ToJsonString(serialiserOptions));
+        writer.WriteLine(root.ToJsonString(serialiser_options));
     }
 
     private static JsonObject buildRule(IChecker checker) => new()
@@ -124,7 +120,7 @@ internal sealed class SarifReporter : IReporter
         ["shortDescription"] = new JsonObject { ["text"] = RuleIds.Title(checker.RuleId) },
         ["fullDescription"] = new JsonObject { ["text"] = RuleIds.Description(checker.RuleId) },
         ["help"] = new JsonObject { ["text"] = RuleIds.Help(checker.RuleId) },
-        ["helpUri"] = RuleIds.DocumentationUrl,
+        ["helpUri"] = RuleIds.DOCUMENTATION_URL,
         ["defaultConfiguration"] = new JsonObject { ["level"] = level(checker.DefaultSeverity) },
         ["properties"] = new JsonObject
         {
@@ -187,10 +183,10 @@ internal sealed class SarifReporter : IReporter
     {
         byte[] digest = SHA256.HashData(Encoding.UTF8.GetBytes(diagnostic.BaselineKey));
 
-        return Convert.ToHexStringLower(digest)[..fingerprintLength];
+        return Convert.ToHexStringLower(digest)[..fingerprint_length];
     }
 
-    private static int Compare(Diagnostic left, Diagnostic right)
+    private static int compare(Diagnostic left, Diagnostic right)
     {
         int byFile = string.CompareOrdinal(left.File, right.File);
         if (byFile != 0)

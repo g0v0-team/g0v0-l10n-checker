@@ -10,21 +10,12 @@ namespace g0v0.LocalisationChecker.Output;
 /// repository's existing <c>CheckSanity</c> scripts, so an existing CI step can consume it verbatim
 /// with <c>while read -r line; do echo "::error::$line"; done</c>.
 /// </summary>
-internal sealed class HumanReporter : IReporter
+internal sealed class HumanReporter(Ansi ansi, bool showSummary) : IReporter
 {
-    private readonly Ansi ansi;
-    private readonly bool showSummary;
-
-    public HumanReporter(Ansi ansi, bool showSummary)
-    {
-        this.ansi = ansi;
-        this.showSummary = showSummary;
-    }
-
     public void Report(IReadOnlyList<Diagnostic> diagnostics, ReportSummary summary, TextWriter writer)
     {
         foreach (Diagnostic diagnostic in diagnostics)
-            writer.WriteLine(Format(diagnostic));
+            writer.WriteLine(format(diagnostic));
 
         if (!showSummary)
             return;
@@ -42,7 +33,7 @@ internal sealed class HumanReporter : IReporter
             writer.WriteLine($"  {ansi.Dim($"suppressed by baseline: {summary.Suppressed}")}");
     }
 
-    private string Format(Diagnostic diagnostic)
+    private string format(Diagnostic diagnostic)
     {
         string location = diagnostic.Line > 0 ? $"{diagnostic.File}:{diagnostic.Line}" : diagnostic.File;
         string severity = diagnostic.Severity.ToString().ToLowerInvariant();

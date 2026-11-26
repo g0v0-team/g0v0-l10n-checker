@@ -16,7 +16,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </remarks>
 internal sealed class PureCodeClassChecker : IChecker
 {
-    public string RuleId => RuleIds.PureCodeClass;
+    public string RuleId => RuleIds.PURE_CODE_CLASS;
 
     public Severity DefaultSeverity => Severity.Warning;
 

@@ -9,7 +9,7 @@ namespace g0v0.LocalisationChecker.Tests;
 [TestFixture]
 public class StringsFileParserTests
 {
-    private static readonly string simpleSource = string.Join("\n",
+    private static readonly string simple_source = string.Join("\n",
     [
         "namespace X",
         "{",
@@ -30,7 +30,7 @@ public class StringsFileParserTests
     [Test]
     public void Reads_prefix_class_name_and_member()
     {
-        LocalisationClass? parsed = Parse(simpleSource);
+        LocalisationClass? parsed = parse(simple_source);
 
         Assert.That(parsed, Is.Not.Null);
         Assert.That(parsed!.Prefix, Is.EqualTo("osu.Game.Resources.Localisation.Simple"));
@@ -58,10 +58,10 @@ public class StringsFileParserTests
             "}",
         ]);
 
-        Assert.That(Parse(source), Is.Null);
+        Assert.That(parse(source), Is.Null);
     }
 
-    private static readonly string complexSource = string.Join("\n",
+    private static readonly string complex_source = string.Join("\n",
     [
         "namespace X",
         "{",
@@ -106,7 +106,7 @@ public class StringsFileParserTests
     [Test]
     public void Handles_escaped_quotes_in_verbatim_literals()
     {
-        LocalisationMember member = MemberOf("Quoted");
+        LocalisationMember member = memberOf("Quoted");
 
         Assert.That(member.Key, Is.EqualTo("quoted"));
         Assert.That(member.Fallback, Is.EqualTo("Say \"hi\""));
@@ -116,7 +116,7 @@ public class StringsFileParserTests
     [Test]
     public void Handles_multiline_verbatim_literals()
     {
-        LocalisationMember member = MemberOf("Multiline");
+        LocalisationMember member = memberOf("Multiline");
 
         Assert.That(member.Fallback, Is.EqualTo("First line\n\nsecond line"));
         Assert.That(member.Documentation, Is.EqualTo("First line\n\nsecond line"));
@@ -125,7 +125,7 @@ public class StringsFileParserTests
     [Test]
     public void Handles_raw_string_literals()
     {
-        LocalisationMember member = MemberOf("Raw");
+        LocalisationMember member = memberOf("Raw");
 
         Assert.That(member.Key, Is.EqualTo("raw"));
         Assert.That(member.Fallback, Is.EqualTo("Raw line one\nraw line two"));
@@ -135,7 +135,7 @@ public class StringsFileParserTests
     [Test]
     public void Handles_pluralisable_strings()
     {
-        LocalisationMember member = MemberOf("Items");
+        LocalisationMember member = memberOf("Items");
 
         Assert.That(member.Kind, Is.EqualTo(MemberKind.Plural));
         Assert.That(member.Key, Is.EqualTo("items"));
@@ -145,12 +145,12 @@ public class StringsFileParserTests
     [Test]
     public void Handles_arrow_on_the_next_line()
     {
-        Assert.That(MemberOf("Items").Line, Is.EqualTo(33));
+        Assert.That(memberOf("Items").Line, Is.EqualTo(33));
     }
 
-    private static LocalisationMember MemberOf(string name)
+    private static LocalisationMember memberOf(string name)
     {
-        LocalisationClass? parsed = Parse(complexSource);
+        LocalisationClass? parsed = parse(complex_source);
 
         Assert.That(parsed, Is.Not.Null);
 
@@ -160,6 +160,6 @@ public class StringsFileParserTests
         return member!;
     }
 
-    private static LocalisationClass? Parse(string source)
+    private static LocalisationClass? parse(string source)
         => StringsFileParser.Parse("TestStrings.cs", "TestStrings.cs", string.Empty, source);
 }

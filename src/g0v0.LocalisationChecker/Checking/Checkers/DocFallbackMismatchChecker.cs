@@ -16,7 +16,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </remarks>
 internal sealed class DocFallbackMismatchChecker : IChecker
 {
-    public string RuleId => RuleIds.DocFallbackMismatch;
+    public string RuleId => RuleIds.DOC_FALLBACK_MISMATCH;
 
     public Severity DefaultSeverity => Severity.Error;
 

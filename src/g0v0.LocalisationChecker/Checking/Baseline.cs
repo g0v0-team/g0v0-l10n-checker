@@ -8,25 +8,15 @@ using g0v0.LocalisationChecker.Model;
 namespace g0v0.LocalisationChecker.Checking;
 
 /// <summary>Thrown when a baseline file is missing or malformed. Maps to exit code 3.</summary>
-internal sealed class BaselineException : Exception
-{
-    public BaselineException(string message)
-        : base(message)
-    {
-    }
-}
+internal sealed class BaselineException(string message) : Exception(message);
 
 /// <summary>
 /// A committed list of diagnostics that are accepted as-is. Anything in here is suppressed, so CI
 /// only fails on newly introduced problems - which is what makes the checker usable on a repository
 /// that already has known issues.
 /// </summary>
-internal sealed class Baseline
+internal sealed class Baseline(HashSet<string> keys)
 {
-    private readonly HashSet<string> keys;
-
-    private Baseline(HashSet<string> keys) => this.keys = keys;
-
     public static Baseline Empty { get; } = new(new HashSet<string>(StringComparer.Ordinal));
 
     public int Count => keys.Count;
@@ -39,6 +29,7 @@ internal sealed class Baseline
             throw new BaselineException($"baseline file does not exist: {path}");
 
         JsonNode? node;
+
         try
         {
             node = JsonNode.Parse(File.ReadAllText(path));

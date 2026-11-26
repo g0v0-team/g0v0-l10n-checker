@@ -12,9 +12,9 @@ namespace g0v0.LocalisationChecker.Output;
 /// Machine-readable output. The schema carries a version number because it is a contract for
 /// downstream tooling rather than a debugging aid.
 /// </summary>
-internal sealed class JsonReporter : IReporter
+internal sealed class JsonReporter(string osuRoot, string resourcesRoot) : IReporter
 {
-    private static readonly JsonSerializerOptions serialiserOptions = new()
+    private static readonly JsonSerializerOptions serialiser_options = new()
     {
         WriteIndented = true,
         // JsonSerializerOptions.NewLine defaults to Environment.NewLine, which would make the same
@@ -25,15 +25,6 @@ internal sealed class JsonReporter : IReporter
         // report unreadable for no benefit, since this is never injected into an HTML document.
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
-
-    private readonly string osuRoot;
-    private readonly string resourcesRoot;
-
-    public JsonReporter(string osuRoot, string resourcesRoot)
-    {
-        this.osuRoot = osuRoot;
-        this.resourcesRoot = resourcesRoot;
-    }
 
     public void Report(IReadOnlyList<Diagnostic> diagnostics, ReportSummary summary, TextWriter writer)
     {
@@ -90,6 +81,6 @@ internal sealed class JsonReporter : IReporter
             },
         };
 
-        writer.WriteLine(root.ToJsonString(serialiserOptions));
+        writer.WriteLine(root.ToJsonString(serialiser_options));
     }
 }

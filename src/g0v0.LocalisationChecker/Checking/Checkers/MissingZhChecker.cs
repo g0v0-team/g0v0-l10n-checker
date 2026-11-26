@@ -12,7 +12,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class MissingZhChecker : IChecker
 {
-    public string RuleId => RuleIds.MissingZhTranslation;
+    public string RuleId => RuleIds.MISSING_ZH_TRANSLATION;
 
     public Severity DefaultSeverity => Severity.Warning;
 

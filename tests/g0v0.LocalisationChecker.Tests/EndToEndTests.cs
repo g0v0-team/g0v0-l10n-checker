@@ -14,8 +14,8 @@ namespace g0v0.LocalisationChecker.Tests;
 [TestFixture]
 public class EndToEndTests
 {
-    private const string osuRoot = "D:/Projects/osu";
-    private const string resourcesRoot = "D:/Projects/osu-resources";
+    private const string osu_root = "D:/Projects/osu";
+    private const string resources_root = "D:/Projects/osu-resources";
 
     private LoadedWorkspace workspace = null!;
     private List<Diagnostic> diagnostics = null!;
@@ -23,10 +23,10 @@ public class EndToEndTests
     [OneTimeSetUp]
     public void SetUp()
     {
-        if (!Directory.Exists(osuRoot) || !Directory.Exists(resourcesRoot))
+        if (!Directory.Exists(osu_root) || !Directory.Exists(resources_root))
             Assert.Ignore("osu / osu-resources checkouts are not present on this machine");
 
-        workspace = WorkspaceLoader.Load(osuRoot, resourcesRoot, []);
+        workspace = WorkspaceLoader.Load(osu_root, resources_root, []);
 
         IReadOnlyDictionary<LocalisationClass, MatchOutcome> matches =
             LocalisationMatcher.Match(workspace.Classes, workspace.Resources);
@@ -42,7 +42,7 @@ public class EndToEndTests
             Matches = matches,
         };
 
-        diagnostics = CheckerRegistry.All.SelectMany(checker => checker.Run(context)).ToList();
+        diagnostics = [.. CheckerRegistry.All.SelectMany(checker => checker.Run(context))];
     }
 
     [Test]
@@ -57,7 +57,7 @@ public class EndToEndTests
     [Test]
     public void Every_class_parses_at_least_one_member()
     {
-        List<LocalisationClass> empty = workspace.Classes.Where(cls => cls.Members.Count == 0).ToList();
+        var empty = workspace.Classes.Where(cls => cls.Members.Count == 0).ToList();
 
         Assert.That(empty.Select(cls => cls.DisplayPath), Is.Empty);
     }
@@ -66,7 +66,7 @@ public class EndToEndTests
     public void No_class_declares_the_same_key_twice()
     {
         Assert.That(
-            Files(RuleIds.DuplicateKeyInClass),
+            files(RuleIds.DUPLICATE_KEY_IN_CLASS),
             Is.Empty,
             "L10N004 should have no hits in this repository");
     }
@@ -75,7 +75,7 @@ public class EndToEndTests
     public void Every_doc_comment_matches_its_fallback()
     {
         Assert.That(
-            Files(RuleIds.DocFallbackMismatch),
+            files(RuleIds.DOC_FALLBACK_MISMATCH),
             Is.Empty,
             "L10N005 should have no hits in this repository");
     }
@@ -86,14 +86,14 @@ public class EndToEndTests
         // HUD/ColourHitError.resx belongs to ColourHitErrorMeterStrings.cs. Matching must go through
         // the prefix, so this class has to stay silent.
         Assert.That(
-            Files(RuleIds.PrefixMismatch).Where(file => file.Contains("ColourHitErrorMeterStrings", StringComparison.Ordinal)),
+            files(RuleIds.PREFIX_MISMATCH).Where(file => file.Contains("ColourHitErrorMeterStrings", StringComparison.Ordinal)),
             Is.Empty);
     }
 
     [Test]
     public void Every_prefix_mismatch_comes_with_a_suggestion()
     {
-        List<Diagnostic> mismatches = diagnostics.Where(d => d.RuleId == RuleIds.PrefixMismatch).ToList();
+        var mismatches = diagnostics.Where(d => d.RuleId == RuleIds.PREFIX_MISMATCH).ToList();
 
         Assert.That(mismatches, Is.Not.Empty, "this repository is known to contain prefix mismatches");
         Assert.That(mismatches.All(d => d.Suggestion is not null), Is.True);
@@ -105,7 +105,7 @@ public class EndToEndTests
         // Canary for the rule that motivated this tool. Delete this assertion if upstream fixes the
         // file, and move the case into the unit tests instead.
         Assert.That(
-            Files(RuleIds.PrefixMismatch),
+            files(RuleIds.PREFIX_MISMATCH),
             Does.Contain("osu.Game/Localisation/HUD/SpectatorListStrings.cs"));
     }
 
@@ -113,7 +113,7 @@ public class EndToEndTests
     public void Detects_the_class_whose_prefix_points_at_a_neighbouring_ruleset()
     {
         Assert.That(
-            Files(RuleIds.PrefixMismatch),
+            files(RuleIds.PREFIX_MISMATCH),
             Does.Contain("osu.Game/Localisation/Taiko/TaikoEditorStrings.cs"));
     }
 
@@ -121,17 +121,17 @@ public class EndToEndTests
     public void Detects_the_class_that_has_no_resource_at_all()
     {
         Assert.That(
-            Files(RuleIds.PureCodeClass),
+            files(RuleIds.PURE_CODE_CLASS),
             Does.Contain("osu.Game/Localisation/ScreenshotManagerStrings.cs"));
     }
 
     [Test]
     public void Reports_drift_in_both_directions()
     {
-        Assert.That(Files(RuleIds.MissingResource), Is.Not.Empty, "keys missing from the resources repository");
-        Assert.That(Files(RuleIds.OrphanResourceKey), Is.Not.Empty, "resource keys no class declares");
+        Assert.That(files(RuleIds.MISSING_RESOURCE), Is.Not.Empty, "keys missing from the resources repository");
+        Assert.That(files(RuleIds.ORPHAN_RESOURCE_KEY), Is.Not.Empty, "resource keys no class declares");
     }
 
-    private List<string> Files(string ruleId)
-        => diagnostics.Where(d => d.RuleId == ruleId).Select(d => d.File).ToList();
+    private List<string> files(string ruleId)
+        => [.. diagnostics.Where(d => d.RuleId == ruleId).Select(d => d.File)];
 }

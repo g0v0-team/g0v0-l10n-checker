@@ -7,10 +7,4 @@ namespace g0v0.LocalisationChecker.Workspace;
 /// Thrown when the input layout cannot be read at all (missing roots, unreadable resources).
 /// Maps to exit code 3.
 /// </summary>
-internal sealed class WorkspaceException : Exception
-{
-    public WorkspaceException(string message)
-        : base(message)
-    {
-    }
-}
+internal sealed class WorkspaceException(string message) : Exception(message);

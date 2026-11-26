@@ -13,19 +13,19 @@ namespace g0v0.LocalisationChecker.Tests;
 [TestFixture]
 public class ReportFileTests
 {
-    private static string FixtureDirectory(string name)
+    private static string fixtureDirectory(string name)
     {
         DirectoryInfo? directory = new(TestContext.CurrentContext.TestDirectory);
 
         while (directory is not null &&
-               !Directory.Exists(System.IO.Path.Combine(directory.FullName, "tests", "fixtures", name)))
+               !Directory.Exists(Path.Combine(directory.FullName, "tests", "fixtures", name)))
         {
             directory = directory.Parent;
         }
 
         Assert.That(directory, Is.Not.Null, $"could not find tests/fixtures/{name} above the test directory");
 
-        return System.IO.Path.Combine(directory!.FullName, "tests", "fixtures", name);
+        return Path.Combine(directory!.FullName, "tests", "fixtures", name);
     }
 
     [Test]
@@ -33,13 +33,13 @@ public class ReportFileTests
     {
         using Fixture.TempDirectory temp = Fixture.NewTempDirectory();
 
-        string baseline = System.IO.Path.Combine(temp.Path, "baseline.json");
-        string json = System.IO.Path.Combine(temp.Path, "localisation.json");
-        string sarif = System.IO.Path.Combine(temp.Path, "localisation.sarif");
+        string baseline = Path.Combine(temp.Path, "baseline.json");
+        string json = Path.Combine(temp.Path, "localisation.json");
+        string sarif = Path.Combine(temp.Path, "localisation.sarif");
 
         int exitCode = Program.Main([
-            "--osu", FixtureDirectory("osu"),
-            "--resources", FixtureDirectory("resources"),
+            "--osu", fixtureDirectory("osu"),
+            "--resources", fixtureDirectory("resources"),
             "--format", "json",
             "--color", "never",
             "--fail-on", "never",
@@ -52,14 +52,14 @@ public class ReportFileTests
 
         Assert.That(exitCode, Is.EqualTo(0), "the CLI should report rather than fail on the fixtures");
 
-        AssertLfOnly(baseline);
-        AssertLfOnly(json);
-        AssertLfOnly(sarif);
+        assertLfOnly(baseline);
+        assertLfOnly(json);
+        assertLfOnly(sarif);
     }
 
-    private static void AssertLfOnly(string path)
+    private static void assertLfOnly(string path)
     {
-        string name = System.IO.Path.GetFileName(path);
+        string name = Path.GetFileName(path);
 
         Assert.That(File.Exists(path), Is.True, $"{name} was not written");
 

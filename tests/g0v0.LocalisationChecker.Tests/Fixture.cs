@@ -8,7 +8,7 @@ namespace g0v0.LocalisationChecker.Tests;
 /// <summary>Small helpers so the tests can build models without a real checkout.</summary>
 internal static class Fixture
 {
-    public static readonly string TripleQuote = new('"', 3);
+    public static readonly string TRIPLE_QUOTE = new('"', 3);
 
     public static LocalisationMember Member(
         string name,

@@ -8,7 +8,7 @@ namespace g0v0.LocalisationChecker.Tests;
 [TestFixture]
 public class ResourceNameResolverTests
 {
-    private const string rootNamespace = "osu.Game.Resources.Localisation";
+    private const string root_namespace = "osu.Game.Resources.Localisation";
 
     [TestCase("Common.resx", "osu.Game.Resources.Localisation.Common")]
     [TestCase("HUD/SongProgress.resx", "osu.Game.Resources.Localisation.HUD.SongProgress")]
@@ -19,7 +19,7 @@ public class ResourceNameResolverTests
         string scanRoot = Path.Combine("C:", "repo", "osu.Game.Resources", "Localisation");
         string file = Path.Combine(scanRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
-        Assert.That(ResourceNameResolver.Resolve(file, scanRoot, rootNamespace), Is.EqualTo(expected));
+        Assert.That(ResourceNameResolver.Resolve(file, scanRoot, root_namespace), Is.EqualTo(expected));
     }
 
     [Test]

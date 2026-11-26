@@ -12,13 +12,13 @@ namespace g0v0.LocalisationChecker.Parsing;
 /// </summary>
 /// <remarks>
 /// The masked output has exactly the same length as the input, and every masked position is
-/// replaced by <see cref="Fill"/>. That keeps offsets (and therefore line numbers) directly
+/// replaced by <see cref="FILL"/>. That keeps offsets (and therefore line numbers) directly
 /// comparable with the original text. Callers locate a literal by skipping whitespace and looking
 /// the resulting offset up in <see cref="ScanResult.ByStart"/>.
 /// </remarks>
 internal static class CSharpLexer
 {
-    internal const char Fill = '\u001F';
+    internal const char FILL = '\u001F';
 
     internal sealed class ScanResult
     {
@@ -64,6 +64,7 @@ internal static class CSharpLexer
         var literals = new List<StringLiteral>();
 
         int i = 0;
+
         while (i < source.Length)
         {
             char c = source[i];
@@ -74,7 +75,7 @@ internal static class CSharpLexer
                 while (i < source.Length && source[i] != '\n')
                     i++;
 
-                Blank(masked, start, i);
+                blank(masked, start, i);
                 continue;
             }
 
@@ -86,7 +87,7 @@ internal static class CSharpLexer
                     i++;
 
                 i = Math.Min(i + 2, source.Length);
-                Blank(masked, start, i);
+                blank(masked, start, i);
                 continue;
             }
 
@@ -125,8 +126,8 @@ internal static class CSharpLexer
                     raw.Append(source[i++]);
                 }
 
-                literals.Add(new StringLiteral(start, i, CookRawString(raw.ToString()), true));
-                Blank(masked, start, i);
+                literals.Add(new StringLiteral(start, i, cookRawString(raw.ToString()), true));
+                blank(masked, start, i);
                 continue;
             }
 
@@ -155,7 +156,7 @@ internal static class CSharpLexer
                 }
 
                 literals.Add(new StringLiteral(start, i, value.ToString(), true));
-                Blank(masked, start, i);
+                blank(masked, start, i);
                 continue;
             }
 
@@ -171,7 +172,7 @@ internal static class CSharpLexer
 
                     if (d == '\\' && i + 1 < source.Length)
                     {
-                        value.Append(Unescape(source[i + 1]));
+                        value.Append(unescape(source[i + 1]));
                         i += 2;
                         continue;
                     }
@@ -191,7 +192,7 @@ internal static class CSharpLexer
                 }
 
                 literals.Add(new StringLiteral(start, i, value.ToString(), false));
-                Blank(masked, start, i);
+                blank(masked, start, i);
                 continue;
             }
 
@@ -199,6 +200,7 @@ internal static class CSharpLexer
             {
                 int start = i;
                 i++;
+
                 while (i < source.Length)
                 {
                     if (source[i] == '\\' && i + 1 < source.Length)
@@ -219,7 +221,7 @@ internal static class CSharpLexer
                     i++;
                 }
 
-                Blank(masked, start, i);
+                blank(masked, start, i);
                 continue;
             }
 
@@ -238,7 +240,7 @@ internal static class CSharpLexer
         };
     }
 
-    private static char Unescape(char escaped) => escaped switch
+    private static char unescape(char escaped) => escaped switch
     {
         'n' => '\n',
         'r' => '\r',
@@ -257,7 +259,7 @@ internal static class CSharpLexer
     /// Without this, comparing a raw literal against the member's XML doc would always disagree by
     /// exactly the indentation.
     /// </summary>
-    private static string CookRawString(string raw)
+    private static string cookRawString(string raw)
     {
         string[] lines = raw.Split('\n');
         for (int i = 0; i < lines.Length; i++)
@@ -290,9 +292,9 @@ internal static class CSharpLexer
         return string.Join("\n", body);
     }
 
-    private static void Blank(StringBuilder builder, int start, int end)
+    private static void blank(StringBuilder builder, int start, int end)
     {
         for (int k = start; k < end && k < builder.Length; k++)
-            builder[k] = Fill;
+            builder[k] = FILL;
     }
 }

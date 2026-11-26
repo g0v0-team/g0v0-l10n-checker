@@ -22,6 +22,7 @@ internal sealed class SourceText
         Lines = raw;
 
         var starts = new List<int>(raw.Length) { 0 };
+
         for (int i = 0; i < text.Length; i++)
         {
             if (text[i] == '\n')

@@ -12,7 +12,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class DuplicateKeyChecker : IChecker
 {
-    public string RuleId => RuleIds.DuplicateKeyInClass;
+    public string RuleId => RuleIds.DUPLICATE_KEY_IN_CLASS;
 
     public Severity DefaultSeverity => Severity.Error;
 
@@ -39,6 +39,7 @@ internal sealed class DuplicateKeyChecker : IChecker
                         member.Line,
                         $"duplicate key '{member.Key}' (already declared at line {firstLine})",
                         Key: member.Key);
+
                     continue;
                 }
 

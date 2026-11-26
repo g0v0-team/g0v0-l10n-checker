@@ -11,22 +11,22 @@ namespace g0v0.LocalisationChecker.Workspace;
 /// </summary>
 internal static class WorkspaceLoader
 {
-    private const string localisationFolderName = "Localisation";
-    private const string resourcesProjectFolder = "osu.Game.Resources";
-    private const string resourcesNamespace = "osu.Game.Resources.Localisation";
+    private const string localisation_folder_name = "Localisation";
+    private const string resources_project_folder = "osu.Game.Resources";
+    private const string resources_namespace = "osu.Game.Resources.Localisation";
 
     /// <summary>
     /// Sub-directories of <c>Localisation/</c> whose base resx files take part in the reverse check.
     /// <c>Web/**</c> is intentionally absent - it is generated for the website, not consumed by the
     /// hand-written <c>*Strings.cs</c> classes.
     /// </summary>
-    private static readonly HashSet<string> reverseScopeDirectories =
+    private static readonly HashSet<string> reverse_scope_directories =
         new(StringComparer.OrdinalIgnoreCase)
         {
             "Catch", "HUD", "Mania", "Osu", "SkinComponents", "Taiko",
         };
 
-    private static readonly string[] ignoredDirectoryNames =
+    private static readonly string[] ignored_directory_names =
         ["bin", "obj", ".git", ".vs", "node_modules", "packages"];
 
     public static LoadedWorkspace Load(
@@ -46,9 +46,10 @@ internal static class WorkspaceLoader
         var classes = new List<LocalisationClass>();
         int skipped = 0;
 
-        foreach (string file in EnumerateFiles(osuRoot, "*Strings.cs"))
+        foreach (string file in enumerateFiles(osuRoot, "*Strings.cs"))
         {
             string source;
+
             try
             {
                 source = File.ReadAllText(file);
@@ -58,12 +59,12 @@ internal static class WorkspaceLoader
                 throw new WorkspaceException($"failed to read '{file}': {ex.Message}");
             }
 
-            string localisationRoot = FindLocalisationRoot(file);
+            string localisationRoot = findLocalisationRoot(file);
             string relativeDirectory = ResourceNameResolver.RelativeDirectory(file, localisationRoot);
 
             LocalisationClass? parsed = StringsFileParser.Parse(
                 file,
-                ToDisplayPath(osuRoot, file),
+                toDisplayPath(osuRoot, file),
                 relativeDirectory,
                 source);
 
@@ -77,10 +78,10 @@ internal static class WorkspaceLoader
         }
 
         var resources = new List<ResourceFile>();
-        resources.AddRange(LoadResourcesRepository(resourcesRoot));
+        resources.AddRange(loadResourcesRepository(resourcesRoot));
 
         foreach (ExtraResxFolder folder in extraFolders)
-            resources.AddRange(LoadExtraFolder(folder));
+            resources.AddRange(loadExtraFolder(folder));
 
         return new LoadedWorkspace
         {
@@ -92,31 +93,31 @@ internal static class WorkspaceLoader
         };
     }
 
-    private static IEnumerable<ResourceFile> LoadResourcesRepository(string resourcesRoot)
+    private static IEnumerable<ResourceFile> loadResourcesRepository(string resourcesRoot)
     {
-        string localisationDir = Path.Combine(resourcesRoot, resourcesProjectFolder, localisationFolderName);
+        string localisationDir = Path.Combine(resourcesRoot, resources_project_folder, localisation_folder_name);
 
         if (!Directory.Exists(localisationDir))
         {
             throw new WorkspaceException(
-                $"could not find '{resourcesProjectFolder}/{localisationFolderName}' under {resourcesRoot}. " +
+                $"could not find '{resources_project_folder}/{localisation_folder_name}' under {resourcesRoot}. " +
                 "Pass the osu-resources repository root with --resources.");
         }
 
-        foreach (string file in EnumerateFiles(localisationDir, "*.resx"))
+        foreach (string file in enumerateFiles(localisationDir, "*.resx"))
         {
             if (!ResxParser.IsBaseResource(file))
                 continue;
 
             string relativeDirectory = ResourceNameResolver.RelativeDirectory(file, localisationDir);
-            bool inReverseScope = relativeDirectory.Length == 0 || reverseScopeDirectories.Contains(relativeDirectory);
+            bool inReverseScope = relativeDirectory.Length == 0 || reverse_scope_directories.Contains(relativeDirectory);
 
             yield return new ResourceFile
             {
                 AbsolutePath = file,
-                DisplayPath = ToDisplayPath(resourcesRoot, file),
+                DisplayPath = toDisplayPath(resourcesRoot, file),
                 Source = DiagnosticSource.Resources,
-                ResourceName = ResourceNameResolver.Resolve(file, localisationDir, resourcesNamespace),
+                ResourceName = ResourceNameResolver.Resolve(file, localisationDir, resources_namespace),
                 RelativeDirectory = relativeDirectory,
                 InReverseScope = inReverseScope,
                 Entries = ResxParser.Parse(file),
@@ -124,14 +125,14 @@ internal static class WorkspaceLoader
         }
     }
 
-    private static IEnumerable<ResourceFile> LoadExtraFolder(ExtraResxFolder folder)
+    private static IEnumerable<ResourceFile> loadExtraFolder(ExtraResxFolder folder)
     {
         if (!Directory.Exists(folder.Path))
             throw new WorkspaceException($"extra resx folder does not exist: {folder.Path}");
 
         string prefix = folder.DisplayArgument.TrimEnd('/', '\\');
 
-        foreach (string file in EnumerateFiles(folder.Path, "*.resx"))
+        foreach (string file in enumerateFiles(folder.Path, "*.resx"))
         {
             if (!ResxParser.IsBaseResource(file))
                 continue;
@@ -158,13 +159,13 @@ internal static class WorkspaceLoader
     /// <c>HUD/SpectatorListStrings.cs</c> and <c>Localisation/CommonStrings.cs</c> yield <c>HUD</c>
     /// and <c>""</c> respectively - directly comparable with a resx file's relative directory.
     /// </summary>
-    private static string FindLocalisationRoot(string filePath)
+    private static string findLocalisationRoot(string filePath)
     {
         string? directory = Path.GetDirectoryName(filePath);
 
         while (!string.IsNullOrEmpty(directory))
         {
-            if (string.Equals(Path.GetFileName(directory), localisationFolderName, StringComparison.Ordinal))
+            if (string.Equals(Path.GetFileName(directory), localisation_folder_name, StringComparison.Ordinal))
                 return directory;
 
             directory = Path.GetDirectoryName(directory);
@@ -173,11 +174,11 @@ internal static class WorkspaceLoader
         return Path.GetDirectoryName(filePath) ?? string.Empty;
     }
 
-    private static string ToDisplayPath(string root, string file)
+    private static string toDisplayPath(string root, string file)
         => Path.GetRelativePath(root, file).Replace('\\', '/');
 
     /// <summary>Recursive file enumeration that never descends into build output or VCS folders.</summary>
-    private static IEnumerable<string> EnumerateFiles(string root, string pattern)
+    private static IEnumerable<string> enumerateFiles(string root, string pattern)
     {
         var pending = new Stack<string>();
         pending.Push(root);
@@ -187,6 +188,7 @@ internal static class WorkspaceLoader
             string directory = pending.Pop();
 
             IEnumerable<string> subdirectories;
+
             try
             {
                 subdirectories = Directory.EnumerateDirectories(directory);
@@ -202,13 +204,14 @@ internal static class WorkspaceLoader
 
             foreach (string subdirectory in subdirectories)
             {
-                if (ignoredDirectoryNames.Contains(Path.GetFileName(subdirectory), StringComparer.OrdinalIgnoreCase))
+                if (ignored_directory_names.Contains(Path.GetFileName(subdirectory), StringComparer.OrdinalIgnoreCase))
                     continue;
 
                 pending.Push(subdirectory);
             }
 
             IEnumerable<string> files;
+
             try
             {
                 files = Directory.EnumerateFiles(directory, pattern);

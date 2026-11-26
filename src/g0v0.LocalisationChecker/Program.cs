@@ -60,7 +60,7 @@ internal static class Program
 
             if (baselinePath is null)
             {
-                string candidate = Path.Combine(Directory.GetCurrentDirectory(), CliOptions.DefaultBaselineFileName);
+                string candidate = Path.Combine(Directory.GetCurrentDirectory(), CliOptions.DEFAULT_BASELINE_FILE_NAME);
                 if (File.Exists(candidate))
                     baselinePath = candidate;
             }
@@ -170,7 +170,7 @@ internal static class Program
         ReportSummary summary,
         LoadedWorkspace workspace)
     {
-        using var writer = openReport(path);
+        using TextWriter writer = openReport(path);
         new JsonReporter(workspace.OsuRoot, workspace.ResourcesRoot).Report(diagnostics, summary, writer);
     }
 
@@ -180,7 +180,7 @@ internal static class Program
         ReportSummary summary,
         DiagnosticSource source)
     {
-        using var writer = openReport(path);
+        using TextWriter writer = openReport(path);
         new SarifReporter(source).Report(diagnostics, summary, writer);
     }
 
@@ -201,7 +201,7 @@ internal static class Program
     private static void writeBaseline(string path, IReadOnlyList<Diagnostic> diagnostics)
     {
         // Only warning and above are baselined, so informational notices keep showing up.
-        List<Diagnostic> entries = diagnostics.Where(d => d.Severity >= Severity.Warning).ToList();
+        var entries = diagnostics.Where(d => d.Severity >= Severity.Warning).ToList();
 
         Baseline.Save(path, entries);
 

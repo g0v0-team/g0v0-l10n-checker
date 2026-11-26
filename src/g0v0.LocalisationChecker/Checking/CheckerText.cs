@@ -1,8 +1,6 @@
 // Copyright (c) GooGuTeam <https://github.com/GooGuTeam>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using g0v0.LocalisationChecker.Model;
-
 namespace g0v0.LocalisationChecker.Checking;
 
 /// <summary>Small formatting helpers shared by checkers so messages stay single-line.</summary>

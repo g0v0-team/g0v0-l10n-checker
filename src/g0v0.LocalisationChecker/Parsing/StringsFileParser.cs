@@ -24,23 +24,23 @@ namespace g0v0.LocalisationChecker.Parsing;
 /// </remarks>
 internal static class StringsFileParser
 {
-    private static readonly Regex PrefixRegex =
+    private static readonly Regex prefix_regex =
         new(@"const\s+string\s+prefix\s*=\s*", RegexOptions.Compiled);
 
-    private static readonly Regex ClassRegex =
+    private static readonly Regex class_regex =
         new(@"\b(?:class|struct|record)\s+([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled);
 
-    private static readonly Regex MemberRegex =
+    private static readonly Regex member_regex =
         new(@"public\s+static\s+LocalisableString\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\(([^)]*)\))?\s*=>",
             RegexOptions.Compiled);
 
-    private static readonly Regex TranslatableRegex =
+    private static readonly Regex translatable_regex =
         new(@"new\s+TranslatableString\s*\(", RegexOptions.Compiled);
 
-    private static readonly Regex PluralisableRegex =
+    private static readonly Regex pluralisable_regex =
         new(@"new\s+PluralisableString\s*\(", RegexOptions.Compiled);
 
-    private static readonly Regex GetKeyRegex =
+    private static readonly Regex get_key_regex =
         new(@"getKey\s*\(\s*", RegexOptions.Compiled);
 
     /// <summary>Parses <paramref name="source"/>, or returns null when it is not a localisation class.</summary>
@@ -54,7 +54,7 @@ internal static class StringsFileParser
         CSharpLexer.ScanResult scan = CSharpLexer.Scan(source);
         string masked = scan.Masked;
 
-        Match prefixMatch = PrefixRegex.Match(masked);
+        Match prefixMatch = prefix_regex.Match(masked);
         if (!prefixMatch.Success)
             return null;
 
@@ -64,13 +64,13 @@ internal static class StringsFileParser
 
         StringLiteral prefix = prefixCandidate.Value;
 
-        Match classMatch = ClassRegex.Match(masked);
+        Match classMatch = class_regex.Match(masked);
         string className = classMatch.Success
             ? classMatch.Groups[1].Value
             : Path.GetFileNameWithoutExtension(absolutePath);
 
         var members = new List<LocalisationMember>();
-        MatchCollection memberMatches = MemberRegex.Matches(masked);
+        MatchCollection memberMatches = member_regex.Matches(masked);
 
         for (int index = 0; index < memberMatches.Count; index++)
         {
@@ -82,8 +82,8 @@ internal static class StringsFileParser
             bool hasParameters = match.Groups[2].Success && match.Groups[2].Value.Trim().Length > 0;
             int line = text.LineOf(start);
 
-            Match translatable = TranslatableRegex.Match(masked, start);
-            Match plural = PluralisableRegex.Match(masked, start);
+            Match translatable = translatable_regex.Match(masked, start);
+            Match plural = pluralisable_regex.Match(masked, start);
 
             bool hasTranslatable = translatable.Success && translatable.Index < end;
             bool hasPlural = plural.Success && plural.Index < end;
@@ -96,7 +96,7 @@ internal static class StringsFileParser
             {
                 // The first argument is always getKey(@"..."), so the key literal is the one that
                 // follows the getKey call - not the one that follows the constructor.
-                Match getKey = GetKeyRegex.Match(masked, translatable.Index + translatable.Length);
+                Match getKey = get_key_regex.Match(masked, translatable.Index + translatable.Length);
 
                 if (getKey.Success && getKey.Index < end)
                 {
@@ -121,7 +121,7 @@ internal static class StringsFileParser
                 Line = line,
                 Key = keyLiteral?.Value,
                 Fallback = fallbackLiteral?.Value,
-                Documentation = XmldocText.Extract(CollectDocLines(text.Lines, line)),
+                Documentation = XmldocText.Extract(collectDocLines(text.Lines, line)),
             });
         }
 
@@ -138,7 +138,7 @@ internal static class StringsFileParser
     }
 
     /// <summary>Walks upwards from a member collecting the contiguous <c>///</c> block above it.</summary>
-    private static IReadOnlyList<string> CollectDocLines(string[] lines, int memberLine)
+    private static IReadOnlyList<string> collectDocLines(string[] lines, int memberLine)
     {
         var collected = new List<string>();
         int index = memberLine - 2;

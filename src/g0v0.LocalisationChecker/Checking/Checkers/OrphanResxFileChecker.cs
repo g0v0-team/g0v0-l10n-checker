@@ -12,7 +12,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class OrphanResxFileChecker : IChecker
 {
-    public string RuleId => RuleIds.OrphanResxFile;
+    public string RuleId => RuleIds.ORPHAN_RESX_FILE;
 
     public Severity DefaultSeverity => Severity.Warning;
 

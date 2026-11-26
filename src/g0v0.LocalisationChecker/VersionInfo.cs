@@ -18,7 +18,7 @@ namespace g0v0.LocalisationChecker;
 internal static class VersionInfo
 {
     /// <summary>Only used if the assembly somehow carries no <see cref="AssemblyProductAttribute"/>.</summary>
-    private const string fallbackProduct = "g0v0.LocalisationChecker";
+    private const string fallback_product = "g0v0.LocalisationChecker";
 
     private static readonly Assembly assembly = typeof(VersionInfo).Assembly;
 
@@ -28,23 +28,23 @@ internal static class VersionInfo
     /// </summary>
     private static readonly string informational = readInformationalVersion();
 
-    private static readonly int metadataSeparator = informational.IndexOf('+');
+    private static readonly int metadata_separator = informational.IndexOf('+');
 
     /// <summary>The product name, from <c>Product</c> in <c>Directory.Build.props</c>.</summary>
     public static string Product { get; } =
-        assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? fallbackProduct;
+        assembly.GetCustomAttribute<AssemblyProductAttribute>()?.Product ?? fallback_product;
 
     /// <summary>The semantic version, with any build metadata (<c>+9f3c1ab</c>) stripped.</summary>
     public static string Version { get; } =
-        metadataSeparator < 0 ? informational : informational[..metadataSeparator];
+        metadata_separator < 0 ? informational : informational[..metadata_separator];
 
     /// <summary>
     /// The commit the assembly was built from, as recorded by the SDK. Null when the build did not run
     /// inside a git checkout, or when revision stamping was turned off.
     /// </summary>
     public static string? Revision { get; } =
-        metadataSeparator >= 0 && metadataSeparator + 1 < informational.Length
-            ? informational[(metadataSeparator + 1)..]
+        metadata_separator >= 0 && metadata_separator + 1 < informational.Length
+            ? informational[(metadata_separator + 1)..]
             : null;
 
     /// <summary>The one-line banner printed by <c>--version</c>, always <c>&lt;product&gt; &lt;version&gt;</c>.</summary>

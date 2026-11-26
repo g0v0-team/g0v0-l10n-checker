@@ -20,7 +20,7 @@ public class OutputTests
         "prefix 'a' does not match; expected 'b'",
         Key: "prefix-key");
 
-    private static ReportSummary Summary(int errors = 1, int warnings = 0, int infos = 0, int suppressed = 0) => new()
+    private static ReportSummary summary(int errors = 1, int warnings = 0, int infos = 0, int suppressed = 0) => new()
     {
         Classes = 1,
         Resources = 2,
@@ -31,10 +31,10 @@ public class OutputTests
         Suppressed = suppressed,
     };
 
-    private static string[] Render(IReporter reporter, params Diagnostic[] diagnostics)
+    private static string[] render(IReporter reporter, params Diagnostic[] diagnostics)
     {
         var writer = new StringWriter();
-        reporter.Report(diagnostics, Summary(diagnostics.Length), writer);
+        reporter.Report(diagnostics, summary(diagnostics.Length), writer);
 
         return writer.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
     }
@@ -42,9 +42,9 @@ public class OutputTests
     [Test]
     public void Human_reporter_uses_the_file_line_message_shape()
     {
-        string[] lines = Render(new HumanReporter(Ansi.Plain, showSummary: false), sample);
+        string[] lines = render(new HumanReporter(Ansi.Plain, showSummary: false), sample);
 
-        Assert.That(lines, Is.EqualTo(new[] { "osu.Game/Localisation/HUD/SpectatorListStrings.cs:10: error L10N003: prefix 'a' does not match; expected 'b'" }));
+        Assert.That(lines, Is.EqualTo(["osu.Game/Localisation/HUD/SpectatorListStrings.cs:10: error L10N003: prefix 'a' does not match; expected 'b'"]));
     }
 
     [Test]
@@ -52,7 +52,7 @@ public class OutputTests
     {
         Diagnostic fileLevel = sample with { Line = 0 };
 
-        string[] lines = Render(new HumanReporter(Ansi.Plain, showSummary: false), fileLevel);
+        string[] lines = render(new HumanReporter(Ansi.Plain, showSummary: false), fileLevel);
 
         Assert.That(lines[0], Does.StartWith("osu.Game/Localisation/HUD/SpectatorListStrings.cs: error L10N003:"));
     }
@@ -60,12 +60,12 @@ public class OutputTests
     [Test]
     public void Human_reporter_adds_escape_sequences_only_when_colouring()
     {
-        string plain = Render(new HumanReporter(Ansi.Plain, showSummary: false), sample)[0];
-        string coloured = Render(new HumanReporter(Ansi.Coloured, showSummary: false), sample)[0];
+        string plain = render(new HumanReporter(Ansi.Plain, showSummary: false), sample)[0];
+        string coloured = render(new HumanReporter(Ansi.Coloured, showSummary: false), sample)[0];
 
         Assert.That(plain, Does.Not.Contain("\u001b["));
         Assert.That(coloured, Does.Contain("\u001b["));
-        Assert.That(coloured, Does.Contain(new string(sample.Message.Take(10).ToArray())));
+        Assert.That(coloured, Does.Contain(new string([.. sample.Message.Take(10)])));
     }
 
     [Test]
@@ -73,7 +73,7 @@ public class OutputTests
     {
         Diagnostic messy = sample with { Message = "line one\nline two 100% a:b,c" };
 
-        string[] lines = Render(new GitHubReporter(showSummary: true), messy);
+        string[] lines = render(new GitHubReporter(showSummary: true), messy);
 
         Assert.That(lines[0], Is.EqualTo(
             "::error file=osu.Game/Localisation/HUD/SpectatorListStrings.cs,line=10,title=Prefix mismatch"
@@ -83,14 +83,14 @@ public class OutputTests
     [Test]
     public void Github_reporter_maps_severity_onto_the_right_command()
     {
-        Assert.That(Render(new GitHubReporter(showSummary: true), sample with { Severity = Severity.Warning })[0], Does.StartWith("::warning "));
-        Assert.That(Render(new GitHubReporter(showSummary: true), sample with { Severity = Severity.Info })[0], Does.StartWith("::notice "));
+        Assert.That(render(new GitHubReporter(showSummary: true), sample with { Severity = Severity.Warning })[0], Does.StartWith("::warning "));
+        Assert.That(render(new GitHubReporter(showSummary: true), sample with { Severity = Severity.Info })[0], Does.StartWith("::notice "));
     }
 
     [Test]
     public void Github_reporter_emits_a_summary_notice_by_default()
     {
-        string[] lines = Render(new GitHubReporter(showSummary: true), sample);
+        string[] lines = render(new GitHubReporter(showSummary: true), sample);
 
         Assert.That(lines, Has.Length.EqualTo(2));
         Assert.That(lines[1], Does.StartWith("::notice title=localisation-checker::Checked 1 classes / 2 resources"));
@@ -99,7 +99,7 @@ public class OutputTests
     [Test]
     public void Github_reporter_omits_the_summary_when_asked()
     {
-        string[] lines = Render(new GitHubReporter(showSummary: false), sample);
+        string[] lines = render(new GitHubReporter(showSummary: false), sample);
 
         Assert.That(lines, Has.Length.EqualTo(1));
     }
@@ -108,7 +108,7 @@ public class OutputTests
     public void Json_reporter_emits_a_versioned_document()
     {
         var writer = new StringWriter();
-        new JsonReporter("/osu", "/resources").Report([sample], Summary(), writer);
+        new JsonReporter("/osu", "/resources").Report([sample], summary(), writer);
 
         JsonNode document = JsonNode.Parse(writer.ToString())!;
 
@@ -128,43 +128,43 @@ public class OutputTests
         Assert.That((int)document["summary"]!["error"]!, Is.EqualTo(1));
     }
 
-    private static JsonNode Sarif(DiagnosticSource source, params Diagnostic[] diagnostics)
+    private static JsonNode sarif(DiagnosticSource source, params Diagnostic[] diagnostics)
     {
         var writer = new StringWriter();
-        new SarifReporter(source).Report(diagnostics, Summary(diagnostics.Length), writer);
+        new SarifReporter(source).Report(diagnostics, summary(diagnostics.Length), writer);
 
         return JsonNode.Parse(writer.ToString())!;
     }
 
-    private static JsonNode OnlyResult(JsonNode sarif) => sarif["runs"]![0]!["results"]![0]!;
+    private static JsonNode onlyResult(JsonNode report) => report["runs"]![0]!["results"]![0]!;
 
     [Test]
     public void Sarif_reporter_emits_the_shape_code_scanning_requires()
     {
-        JsonNode sarif = Sarif(DiagnosticSource.Osu, sample);
+        JsonNode report = sarif(DiagnosticSource.Osu, sample);
 
-        Assert.That((string)sarif["version"]!, Is.EqualTo("2.1.0"));
-        Assert.That((string)sarif["$schema"]!, Is.EqualTo("https://json.schemastore.org/sarif-2.1.0.json"));
+        Assert.That((string)report["version"]!, Is.EqualTo("2.1.0"));
+        Assert.That((string)report["$schema"]!, Is.EqualTo("https://json.schemastore.org/sarif-2.1.0.json"));
 
-        JsonNode driver = sarif["runs"]![0]!["tool"]!["driver"]!;
+        JsonNode driver = report["runs"]![0]!["tool"]!["driver"]!;
         Assert.That((string)driver["name"]!, Is.EqualTo(VersionInfo.Product));
         Assert.That((string)driver["version"]!, Is.EqualTo(VersionInfo.Version));
 
         // Every rule needs these four, and code scanning refuses the upload without them.
         JsonArray rules = driver["rules"]!.AsArray();
-        Assert.That(rules.Select(rule => (string)rule!["id"]!), Is.EqualTo(RuleIds.All));
+        Assert.That(rules.Select(rule => (string)rule!["id"]!), Is.EqualTo(RuleIds.ALL));
         Assert.That(rules.Select(rule => (string)rule!["shortDescription"]!["text"]!), Is.All.Not.Empty);
         Assert.That(rules.Select(rule => (string)rule!["fullDescription"]!["text"]!), Is.All.Not.Empty);
         Assert.That(rules.Select(rule => (string)rule!["help"]!["text"]!), Is.All.Not.Empty);
-        Assert.That(rules.Select(rule => (string)rule!["helpUri"]!), Is.All.EqualTo(RuleIds.DocumentationUrl));
+        Assert.That(rules.Select(rule => (string)rule!["helpUri"]!), Is.All.EqualTo(RuleIds.DOCUMENTATION_URL));
 
-        JsonNode result = sarif["runs"]![0]!["results"]![0]!;
+        JsonNode result = report["runs"]![0]!["results"]![0]!;
         Assert.That((string)result["ruleId"]!, Is.EqualTo("L10N003"));
         Assert.That((string)result["level"]!, Is.EqualTo("error"));
         Assert.That((string)result["message"]!["text"]!, Is.EqualTo(sample.Message));
 
         // ruleIndex has to point at the descriptor with the same id, or GitHub marks the wrong rule.
-        var index = (int)result["ruleIndex"]!;
+        int index = (int)result["ruleIndex"]!;
         Assert.That((string)rules[index]!["id"]!, Is.EqualTo((string)result["ruleId"]!));
 
         JsonNode physical = result["locations"]![0]!["physicalLocation"]!;
@@ -182,14 +182,14 @@ public class OutputTests
     [Test]
     public void Sarif_reporter_maps_every_severity_onto_a_level()
     {
-        Assert.That((string)OnlyResult(Sarif(DiagnosticSource.Osu, sample with { Severity = Severity.Warning }))["level"]!, Is.EqualTo("warning"));
-        Assert.That((string)OnlyResult(Sarif(DiagnosticSource.Osu, sample with { Severity = Severity.Info }))["level"]!, Is.EqualTo("note"));
+        Assert.That((string)onlyResult(sarif(DiagnosticSource.Osu, sample with { Severity = Severity.Warning }))["level"]!, Is.EqualTo("warning"));
+        Assert.That((string)onlyResult(sarif(DiagnosticSource.Osu, sample with { Severity = Severity.Info }))["level"]!, Is.EqualTo("note"));
     }
 
     [Test]
     public void Sarif_reporter_starts_a_file_level_finding_at_line_one()
     {
-        JsonNode region = OnlyResult(Sarif(DiagnosticSource.Osu, sample with { Line = 0 }))
+        JsonNode region = onlyResult(sarif(DiagnosticSource.Osu, sample with { Line = 0 }))
             ["locations"]![0]!["physicalLocation"]!["region"]!;
 
         Assert.That((int)region["startLine"]!, Is.EqualTo(1));
@@ -201,21 +201,21 @@ public class OutputTests
     {
         Diagnostic resources = sample with
         {
-            RuleId = RuleIds.OrphanResourceKey,
+            RuleId = RuleIds.ORPHAN_RESOURCE_KEY,
             Severity = Severity.Warning,
             Source = DiagnosticSource.Resources,
             File = "osu.Game.Resources/Localisation/HUD/SpectatorList.resx",
             Key = "spare",
         };
 
-        JsonNode osu = Sarif(DiagnosticSource.Osu, sample, resources);
-        JsonNode resourcesOnly = Sarif(DiagnosticSource.Resources, sample, resources);
+        JsonNode osu = sarif(DiagnosticSource.Osu, sample, resources);
+        JsonNode resourcesOnly = sarif(DiagnosticSource.Resources, sample, resources);
 
         Assert.That(osu["runs"]![0]!["results"]!.AsArray(), Has.Count.EqualTo(1));
-        Assert.That((string)OnlyResult(osu)["ruleId"]!, Is.EqualTo("L10N003"));
+        Assert.That((string)onlyResult(osu)["ruleId"]!, Is.EqualTo("L10N003"));
 
         Assert.That(resourcesOnly["runs"]![0]!["results"]!.AsArray(), Has.Count.EqualTo(1));
-        Assert.That((string)OnlyResult(resourcesOnly)["ruleId"]!, Is.EqualTo("L10N002"));
+        Assert.That((string)onlyResult(resourcesOnly)["ruleId"]!, Is.EqualTo("L10N002"));
     }
 
     /// <summary>
@@ -225,14 +225,14 @@ public class OutputTests
     [Test]
     public void Sarif_fingerprint_survives_a_line_move_but_not_a_different_key()
     {
-        static string Fingerprint(Diagnostic diagnostic)
-            => (string)OnlyResult(Sarif(DiagnosticSource.Osu, diagnostic))["partialFingerprints"]!["primaryLocationLineHash"]!;
+        static string fingerprint(Diagnostic diagnostic)
+            => (string)onlyResult(sarif(DiagnosticSource.Osu, diagnostic))["partialFingerprints"]!["primaryLocationLineHash"]!;
 
-        string before = Fingerprint(sample);
-        string after = Fingerprint(sample with { Line = sample.Line + 500 });
+        string before = fingerprint(sample);
+        string after = fingerprint(sample with { Line = sample.Line + 500 });
 
         Assert.That(after, Is.EqualTo(before));
         Assert.That(before, Does.EndWith(":1"));
-        Assert.That(Fingerprint(sample with { Key = "other-key" }), Is.Not.EqualTo(before));
+        Assert.That(fingerprint(sample with { Key = "other-key" }), Is.Not.EqualTo(before));
     }
 }

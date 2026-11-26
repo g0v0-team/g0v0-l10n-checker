@@ -18,15 +18,15 @@ internal sealed class Ansi
 
     public string ForSeverity(Severity severity, string text) => severity switch
     {
-        Severity.Error => Wrap("91", text),
-        Severity.Warning => Wrap("93", text),
-        _ => Wrap("96", text),
+        Severity.Error => wrap("91", text),
+        Severity.Warning => wrap("93", text),
+        _ => wrap("96", text),
     };
 
-    public string Dim(string text) => Wrap("2", text);
+    public string Dim(string text) => wrap("2", text);
 
-    public string Path(string text) => Wrap("36", text);
+    public string Path(string text) => wrap("36", text);
 
-    private string Wrap(string code, string text)
+    private string wrap(string code, string text)
         => enabled ? $"\u001b[{code}m{text}\u001b[0m" : text;
 }

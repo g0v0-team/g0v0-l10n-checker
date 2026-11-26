@@ -12,7 +12,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class MissingResourceChecker : IChecker
 {
-    public string RuleId => RuleIds.MissingResource;
+    public string RuleId => RuleIds.MISSING_RESOURCE;
 
     public Severity DefaultSeverity => Severity.Error;
 

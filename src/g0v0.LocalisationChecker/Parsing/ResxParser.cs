@@ -16,7 +16,7 @@ internal static class ResxParser
 {
     public static IReadOnlyList<ResourceEntry> Parse(string path)
     {
-        XDocument document = XDocument.Load(
+        var document = XDocument.Load(
             path,
             LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
 

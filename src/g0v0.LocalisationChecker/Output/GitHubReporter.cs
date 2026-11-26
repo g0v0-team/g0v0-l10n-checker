@@ -14,12 +14,8 @@ namespace g0v0.LocalisationChecker.Output;
 /// message body, and property values additionally need <c>:</c> and <c>,</c> escaped since those are
 /// the separators of the property list.
 /// </remarks>
-internal sealed class GitHubReporter : IReporter
+internal sealed class GitHubReporter(bool showSummary) : IReporter
 {
-    private readonly bool showSummary;
-
-    public GitHubReporter(bool showSummary) => this.showSummary = showSummary;
-
     public void Report(IReadOnlyList<Diagnostic> diagnostics, ReportSummary summary, TextWriter writer)
     {
         foreach (Diagnostic diagnostic in diagnostics)
@@ -31,14 +27,14 @@ internal sealed class GitHubReporter : IReporter
                 _ => "notice",
             };
 
-            string properties = $"file={EscapeProperty(diagnostic.File)}";
+            string properties = $"file={escapeProperty(diagnostic.File)}";
 
             if (diagnostic.Line > 0)
                 properties += $",line={diagnostic.Line}";
 
-            properties += $",title={EscapeProperty(RuleIds.Title(diagnostic.RuleId))}";
+            properties += $",title={escapeProperty(RuleIds.Title(diagnostic.RuleId))}";
 
-            writer.WriteLine($"::{level} {properties}::{EscapeData(diagnostic.Message)}");
+            writer.WriteLine($"::{level} {properties}::{escapeData(diagnostic.Message)}");
         }
 
         if (showSummary)
@@ -48,13 +44,13 @@ internal sealed class GitHubReporter : IReporter
                              + (summary.Suppressed > 0 ? $", {summary.Suppressed} suppressed" : string.Empty));
     }
 
-    private static string EscapeData(string value)
+    private static string escapeData(string value)
         => value.Replace("%", "%25", StringComparison.Ordinal)
             .Replace("\r", "%0D", StringComparison.Ordinal)
             .Replace("\n", "%0A", StringComparison.Ordinal);
 
-    private static string EscapeProperty(string value)
-        => EscapeData(value)
+    private static string escapeProperty(string value)
+        => escapeData(value)
             .Replace(":", "%3A", StringComparison.Ordinal)
             .Replace(",", "%2C", StringComparison.Ordinal);
 }

@@ -18,6 +18,7 @@ internal static class CliParser
         var options = new CliOptions();
 
         int index = 0;
+
         while (index < args.Count)
         {
             string argument = args[index];
@@ -29,6 +30,7 @@ internal static class CliParser
             string? inlineValue = null;
 
             int equals = argument.IndexOf('=');
+
             if (equals >= 0)
             {
                 name = argument[..equals];
@@ -39,90 +41,90 @@ internal static class CliParser
             {
                 case "--osu":
                 case "-o":
-                    options.OsuRoot = TakeValue(args, ref index, name, inlineValue);
+                    options.OsuRoot = takeValue(args, ref index, name, inlineValue);
                     break;
 
                 case "--resources":
                 case "-r":
-                    options.ResourcesRoot = TakeValue(args, ref index, name, inlineValue);
+                    options.ResourcesRoot = takeValue(args, ref index, name, inlineValue);
                     break;
 
                 case "--extra-resx":
                 case "-x":
-                    options.ExtraResx.Add(ParseExtraResx(TakeValue(args, ref index, name, inlineValue)));
+                    options.ExtraResx.Add(parseExtraResx(takeValue(args, ref index, name, inlineValue)));
                     break;
 
                 case "--color":
                 case "-c":
-                    options.Color = ParseColorMode(TakeValue(args, ref index, name, inlineValue));
+                    options.Color = parseColorMode(takeValue(args, ref index, name, inlineValue));
                     break;
 
                 case "--format":
                 case "-f":
-                    options.Format = ParseOutputFormat(TakeValue(args, ref index, name, inlineValue));
+                    options.Format = parseOutputFormat(takeValue(args, ref index, name, inlineValue));
                     break;
 
                 case "--min-severity":
-                    options.MinSeverity = ParseSeverity(TakeValue(args, ref index, name, inlineValue), name);
+                    options.MinSeverity = parseSeverity(takeValue(args, ref index, name, inlineValue), name);
                     break;
 
                 case "--fail-on":
-                    options.FailOn = ParseFailOn(TakeValue(args, ref index, name, inlineValue));
+                    options.FailOn = parseFailOn(takeValue(args, ref index, name, inlineValue));
                     break;
 
                 case "--ignore-rule":
-                    options.IgnoreRules.Add(CanonicalRuleId(TakeValue(args, ref index, name, inlineValue)));
+                    options.IgnoreRules.Add(canonicalRuleId(takeValue(args, ref index, name, inlineValue)));
                     break;
 
                 case "--severity":
-                    AddSeverityOverride(options, TakeValue(args, ref index, name, inlineValue));
+                    addSeverityOverride(options, takeValue(args, ref index, name, inlineValue));
                     break;
 
                 case "--baseline":
-                    options.BaselinePath = TakeValue(args, ref index, name, inlineValue);
+                    options.BaselinePath = takeValue(args, ref index, name, inlineValue);
                     break;
 
                 case "--no-baseline":
-                    RejectInlineValue(name, inlineValue);
+                    rejectInlineValue(name, inlineValue);
                     options.NoBaseline = true;
                     break;
 
                 case "--write-baseline":
-                    options.WriteBaselinePath = TakeValue(args, ref index, name, inlineValue);
+                    options.WriteBaselinePath = takeValue(args, ref index, name, inlineValue);
                     break;
 
                 case "--json-report":
-                    options.JsonReportPath = TakeValue(args, ref index, name, inlineValue);
+                    options.JsonReportPath = takeValue(args, ref index, name, inlineValue);
                     break;
 
                 case "--sarif-report":
-                    options.SarifReportPath = TakeValue(args, ref index, name, inlineValue);
+                    options.SarifReportPath = takeValue(args, ref index, name, inlineValue);
                     break;
 
                 case "--sarif-source":
-                    options.SarifSource = ParseSarifSource(TakeValue(args, ref index, name, inlineValue));
+                    options.SarifSource = parseSarifSource(takeValue(args, ref index, name, inlineValue));
                     break;
 
                 case "--no-summary":
-                    RejectInlineValue(name, inlineValue);
+                    rejectInlineValue(name, inlineValue);
                     options.NoSummary = true;
                     break;
 
                 case "--quiet":
                 case "-q":
-                    RejectInlineValue(name, inlineValue);
+                    rejectInlineValue(name, inlineValue);
                     options.MinSeverity = Severity.Error;
                     options.NoSummary = true;
                     break;
 
                 case "--help":
                 case "-h":
-                    RejectInlineValue(name, inlineValue);
+                    rejectInlineValue(name, inlineValue);
                     options.ShowHelp = true;
                     break;
 
                 case "--version":
-                    RejectInlineValue(name, inlineValue);
+                    rejectInlineValue(name, inlineValue);
                     options.ShowVersion = true;
                     break;
 
@@ -137,7 +139,7 @@ internal static class CliParser
     }
 
     /// <summary>Splits <c>DIR[=NAMESPACE]</c>. The form <c>--extra-resx=DIR=NS</c> also works.</summary>
-    private static ExtraResxFolder ParseExtraResx(string value)
+    private static ExtraResxFolder parseExtraResx(string value)
     {
         int separator = value.IndexOf('=');
 
@@ -150,7 +152,7 @@ internal static class CliParser
         return new ExtraResxFolder(path, rootNamespace, path);
     }
 
-    private static string TakeValue(IReadOnlyList<string> args, ref int index, string name, string? inlineValue)
+    private static string takeValue(IReadOnlyList<string> args, ref int index, string name, string? inlineValue)
     {
         if (inlineValue is not null)
             return inlineValue;
@@ -162,13 +164,13 @@ internal static class CliParser
         return args[index];
     }
 
-    private static void RejectInlineValue(string name, string? inlineValue)
+    private static void rejectInlineValue(string name, string? inlineValue)
     {
         if (inlineValue is not null)
             throw new CliException($"option '{name}' does not take a value");
     }
 
-    private static ColorMode ParseColorMode(string value) => value.ToLowerInvariant() switch
+    private static ColorMode parseColorMode(string value) => value.ToLowerInvariant() switch
     {
         "auto" => ColorMode.Auto,
         "always" => ColorMode.Always,
@@ -176,7 +178,7 @@ internal static class CliParser
         _ => throw new CliException($"invalid value '{value}' for --color (expected auto, always or never)"),
     };
 
-    private static OutputFormat ParseOutputFormat(string value) => value.ToLowerInvariant() switch
+    private static OutputFormat parseOutputFormat(string value) => value.ToLowerInvariant() switch
     {
         "auto" => OutputFormat.Auto,
         "human" => OutputFormat.Human,
@@ -185,7 +187,7 @@ internal static class CliParser
         _ => throw new CliException($"invalid value '{value}' for --format (expected auto, human, github or json)"),
     };
 
-    private static Severity ParseSeverity(string value, string name) => value.ToLowerInvariant() switch
+    private static Severity parseSeverity(string value, string name) => value.ToLowerInvariant() switch
     {
         "info" => Severity.Info,
         "warning" => Severity.Warning,
@@ -197,14 +199,14 @@ internal static class CliParser
     /// Only the two real repositories are addressable: an <c>--extra-resx</c> folder is not a
     /// repository, so a path relative to its root would resolve nowhere.
     /// </summary>
-    private static DiagnosticSource ParseSarifSource(string value) => value.ToLowerInvariant() switch
+    private static DiagnosticSource parseSarifSource(string value) => value.ToLowerInvariant() switch
     {
         "osu" => DiagnosticSource.Osu,
         "resources" => DiagnosticSource.Resources,
         _ => throw new CliException($"invalid value '{value}' for --sarif-source (expected osu or resources)"),
     };
 
-    private static FailOn ParseFailOn(string value) => value.ToLowerInvariant() switch
+    private static FailOn parseFailOn(string value) => value.ToLowerInvariant() switch
     {
         "never" => FailOn.Never,
         "error" => FailOn.Error,
@@ -212,20 +214,20 @@ internal static class CliParser
         _ => throw new CliException($"invalid value '{value}' for --fail-on (expected never, error or warning)"),
     };
 
-    private static void AddSeverityOverride(CliOptions options, string value)
+    private static void addSeverityOverride(CliOptions options, string value)
     {
         int separator = value.IndexOf('=');
         if (separator < 0)
             throw new CliException("--severity expects RULE=LEVEL, for example --severity L10N008=error");
 
-        string rule = CanonicalRuleId(value[..separator]);
-        options.SeverityOverrides[rule] = ParseSeverity(value[(separator + 1)..], "--severity");
+        string rule = canonicalRuleId(value[..separator]);
+        options.SeverityOverrides[rule] = parseSeverity(value[(separator + 1)..], "--severity");
     }
 
     /// <summary>Maps a user-supplied rule id onto its canonical casing so lookups always hit.</summary>
-    private static string CanonicalRuleId(string value)
+    private static string canonicalRuleId(string value)
     {
-        string? match = RuleIds.All.FirstOrDefault(rule => string.Equals(rule, value, StringComparison.OrdinalIgnoreCase));
+        string? match = RuleIds.ALL.FirstOrDefault(rule => string.Equals(rule, value, StringComparison.OrdinalIgnoreCase));
 
         return match ?? throw new CliException($"unknown rule id '{value}'");
     }

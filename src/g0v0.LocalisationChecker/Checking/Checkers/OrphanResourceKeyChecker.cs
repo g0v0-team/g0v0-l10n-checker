@@ -12,7 +12,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class OrphanResourceKeyChecker : IChecker
 {
-    public string RuleId => RuleIds.OrphanResourceKey;
+    public string RuleId => RuleIds.ORPHAN_RESOURCE_KEY;
 
     public Severity DefaultSeverity => Severity.Warning;
 

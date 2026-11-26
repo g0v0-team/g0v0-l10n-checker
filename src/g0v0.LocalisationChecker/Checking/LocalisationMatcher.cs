@@ -25,7 +25,7 @@ namespace g0v0.LocalisationChecker.Checking;
 internal static class LocalisationMatcher
 {
     /// <summary>Minimum share of a class's keys that must exist in a candidate to accept it.</summary>
-    private const double keyOverlapThreshold = 0.6;
+    private const double key_overlap_threshold = 0.6;
 
     public static IReadOnlyDictionary<LocalisationClass, MatchOutcome> Match(
         IReadOnlyList<LocalisationClass> classes,
@@ -47,12 +47,12 @@ internal static class LocalisationMatcher
                     Suggested = null,
                     Ambiguous = false,
                     Candidates = [exact],
-                    Suspect = FindSuspect(cls, exact, resources),
+                    Suspect = findSuspect(cls, exact, resources),
                 };
                 continue;
             }
 
-            List<ResourceFile> candidates = FindCandidates(cls, resources);
+            List<ResourceFile> candidates = findCandidates(cls, resources);
 
             if (candidates.Count == 1)
             {
@@ -63,16 +63,16 @@ internal static class LocalisationMatcher
             if (candidates.Count > 1)
             {
                 var scored = candidates
-                    .Select(candidate => (Candidate: candidate, Score: KeyOverlap(cls, candidate)))
+                    .Select(candidate => (Candidate: candidate, Score: keyOverlap(cls, candidate)))
                     .ToList();
 
                 double best = scored.Max(entry => entry.Score);
-                List<ResourceFile> winners = scored
+                var winners = scored
                     .Where(entry => Math.Abs(entry.Score - best) < 1e-9)
                     .Select(entry => entry.Candidate)
                     .ToList();
 
-                if (best >= keyOverlapThreshold && winners.Count == 1)
+                if (best >= key_overlap_threshold && winners.Count == 1)
                 {
                     outcomes[cls] = suggest(cls, winners[0], candidates);
                     continue;
@@ -119,17 +119,17 @@ internal static class LocalisationMatcher
     /// the class must declare at least three distinct keys, share none of them with the matched
     /// resource, and have a sibling that shares every single one.
     /// </remarks>
-    private static ResourceFile? FindSuspect(
+    private static ResourceFile? findSuspect(
         LocalisationClass cls,
         ResourceFile matched,
         IReadOnlyList<ResourceFile> resources)
     {
-        List<string> keys = cls.Keys.Distinct(StringComparer.Ordinal).ToList();
+        var keys = cls.Keys.Distinct(StringComparer.Ordinal).ToList();
 
         if (keys.Count < 3 || keys.Any(matched.HasKey))
             return null;
 
-        foreach (ResourceFile candidate in FindCandidates(cls, resources))
+        foreach (ResourceFile candidate in findCandidates(cls, resources))
         {
             if (ReferenceEquals(candidate, matched))
                 continue;
@@ -141,16 +141,16 @@ internal static class LocalisationMatcher
         return null;
     }
 
-    private static List<ResourceFile> FindCandidates(LocalisationClass cls, IReadOnlyList<ResourceFile> resources)
+    private static List<ResourceFile> findCandidates(LocalisationClass cls, IReadOnlyList<ResourceFile> resources)
     {
-        string tail = LastSegment(cls.Prefix);
-        string classBase = StripSuffix(cls.ClassName, "Strings");
+        string tail = lastSegment(cls.Prefix);
+        string classBase = stripSuffix(cls.ClassName, "Strings");
         string fileName = Path.GetFileNameWithoutExtension(cls.AbsolutePath);
-        string fileBase = StripSuffix(fileName, "Strings");
+        string fileBase = stripSuffix(fileName, "Strings");
 
         var matches = resources.Where(resource =>
         {
-            string resourceBase = LastSegment(resource.ResourceName);
+            string resourceBase = lastSegment(resource.ResourceName);
 
             return resource.ResourceName.EndsWith($".{tail}", StringComparison.Ordinal)
                    || string.Equals(resourceBase, tail, StringComparison.Ordinal)
@@ -164,16 +164,16 @@ internal static class LocalisationMatcher
             return matches;
 
         // Directory is a strong hint: HUD classes live beside HUD resources in both repositories.
-        List<ResourceFile> sameDirectory = matches
+        var sameDirectory = matches
             .Where(candidate => string.Equals(candidate.RelativeDirectory, cls.RelativeDirectory, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         return sameDirectory.Count > 0 ? sameDirectory : matches;
     }
 
-    private static double KeyOverlap(LocalisationClass cls, ResourceFile resource)
+    private static double keyOverlap(LocalisationClass cls, ResourceFile resource)
     {
-        List<string> keys = cls.Keys.Distinct(StringComparer.Ordinal).ToList();
+        var keys = cls.Keys.Distinct(StringComparer.Ordinal).ToList();
 
         if (keys.Count == 0)
             return 0;
@@ -182,12 +182,12 @@ internal static class LocalisationMatcher
         return (double)hits / keys.Count;
     }
 
-    private static string LastSegment(string value)
+    private static string lastSegment(string value)
     {
         int index = value.LastIndexOf('.');
         return index < 0 ? value : value[(index + 1)..];
     }
 
-    private static string StripSuffix(string value, string suffix)
+    private static string stripSuffix(string value, string suffix)
         => value.EndsWith(suffix, StringComparison.Ordinal) ? value[..^suffix.Length] : value;
 }

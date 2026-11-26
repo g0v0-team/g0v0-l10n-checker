@@ -42,7 +42,7 @@ public class ResxParserTests
 
         IReadOnlyList<ResourceEntry> entries = ResxParser.Parse(path);
 
-        Assert.That(entries.Select(e => e.Name), Is.EqualTo(new[] { "back", "next", "multi" }));
+        Assert.That(entries.Select(e => e.Name), Is.EqualTo(["back", "next", "multi"]));
         Assert.That(entries[0].Value, Is.EqualTo("Back"));
         Assert.That(entries[1].Value, Is.EqualTo("Next"));
     }

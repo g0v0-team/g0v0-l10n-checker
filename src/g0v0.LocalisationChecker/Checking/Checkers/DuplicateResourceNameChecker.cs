@@ -12,7 +12,7 @@ namespace g0v0.LocalisationChecker.Checking.Checkers;
 /// </summary>
 internal sealed class DuplicateResourceNameChecker : IChecker
 {
-    public string RuleId => RuleIds.DuplicateResourceName;
+    public string RuleId => RuleIds.DUPLICATE_RESOURCE_NAME;
 
     public Severity DefaultSeverity => Severity.Warning;
 
