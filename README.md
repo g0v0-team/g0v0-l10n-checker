@@ -390,6 +390,19 @@ defects listed at the top of this file.
   `Product`). Nothing in the source restates either: the tool reads its own assembly metadata at run
   time, and `--help` plus every error message are interpolated from the same place.
 * Type names match file names, matching the rule the osu! repository enforces in `CheckSanity`.
+* Style is specified once and consumed by three different engines, so the editor, the compiler and
+  `jb inspectcode` never disagree about the same line. `.editorconfig` holds every preference and the
+  naming rules (with the `resharper_csharp_*` mirrors alongside, since ReSharper reads both);
+  `CodeAnalysis/g0v0.globalconfig` holds the diagnostic severities that must also apply during
+  `dotnet build`; `g0v0.LocalisationChecker.sln.DotSettings` holds only what has no editorconfig
+  form — inspection severities, the generated-code mask, and the single preference whose direction
+  differs between the engines (see the `var` note in `.editorconfig`). All three must stay silent:
+
+  ```bash
+  dotnet build    g0v0.LocalisationChecker.sln -c Debug
+  dotnet format   g0v0.LocalisationChecker.sln --verify-no-changes
+  jb inspectcode  g0v0.LocalisationChecker.sln --severity=WARNING
+  ```
 
 ## Licence
 

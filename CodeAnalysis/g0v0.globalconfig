@@ -1,0 +1,134 @@
+is_global = true
+
+# ────────────────────────────────────────────────────────────────────────────────────────────────
+#  Severity ladder shared by every consumer of the build.
+#
+#  A global analyser config (instead of more `dotnet_diagnostic.*` lines in `.editorconfig`) is used
+#  for one reason only: Rider does not pick up a file merely because it is named `*.globalconfig`,
+#  so `Directory.Build.props` passes it explicitly as a `GlobalAnalyzerConfigFiles` item. That one
+#  item is then the single place where a diagnostic's severity is decided for the IDE, for
+#  `dotnet build` and for `dotnet format` alike.
+#
+#  Style *preferences* (and the severity attached to them) live in `.editorconfig`, because Roslyn
+#  only accepts `dotnet_naming_rule.*` and `csharp_style_*` there. This file only carries the
+#  severities that have no option of their own.
+# ────────────────────────────────────────────────────────────────────────────────────────────────
+
+# ── Simplification ──────────────────────────────────────────────────────────────────────────────
+
+# IDE0001: Simplify names
+dotnet_diagnostic.IDE0001.severity = warning
+
+# IDE0002: Simplify member access
+dotnet_diagnostic.IDE0002.severity = warning
+
+# IDE0003: Remove `this.` qualification
+dotnet_diagnostic.IDE0003.severity = warning
+
+# IDE0004: Remove unnecessary cast
+dotnet_diagnostic.IDE0004.severity = warning
+
+# IDE0005: Remove unnecessary imports
+# Requires GenerateDocumentationFile, which Directory.Build.props turns on for exactly this reason:
+# without an XML doc file the compiler silently skips the analysis, so the IDE reported unused
+# usings that `dotnet build` never saw.
+dotnet_diagnostic.IDE0005.severity = warning
+
+# IDE0034: Simplify default literal
+dotnet_diagnostic.IDE0034.severity = warning
+
+# IDE0036: Sort modifiers
+dotnet_diagnostic.IDE0036.severity = warning
+
+# IDE0040: Add accessibility modifier
+dotnet_diagnostic.IDE0040.severity = warning
+
+# IDE0049: Use keyword for type name
+dotnet_diagnostic.IDE0049.severity = warning
+
+# IDE0055: Fix formatting
+# Carries the whitespace and trailing-comma rules, so it has to be a warning for
+# `csharp_trailing_comma_in_multiline_lists` to mean anything outside the IDE.
+dotnet_diagnostic.IDE0055.severity = warning
+
+# IDE0051: Private method is unused
+dotnet_diagnostic.IDE0051.severity = silent
+
+# IDE0052: Private member is unused
+dotnet_diagnostic.IDE0052.severity = silent
+
+# IDE0130: Namespace mismatch with folder
+dotnet_diagnostic.IDE0130.severity = warning
+
+# IDE1006: Naming style
+# Fallback only: every naming rule in `.editorconfig` states its own severity
+# (`error` for non-private members, `warning` for private ones), and those win.
+dotnet_diagnostic.IDE1006.severity = warning
+
+# IDE0300-IDE0305: collection expressions
+# `csharp_style_prefer_collection_expression = true:warning` in `.editorconfig` sets the preference
+# but leaves these five at their default (suggestion), which is why `dotnet format` listed them and
+# `dotnet build` did not. The severities are stated here instead, so the build enforces the style.
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0301.severity = warning
+dotnet_diagnostic.IDE0302.severity = warning
+dotnet_diagnostic.IDE0303.severity = warning
+dotnet_diagnostic.IDE0304.severity = warning
+dotnet_diagnostic.IDE0305.severity = warning
+
+# ── Code analysis ───────────────────────────────────────────────────────────────────────────────
+# Same shape as osu's file: rules that are noisy in this kind of code are demoted or switched off
+# once, with the reason, instead of with a `#pragma` at each site.
+
+# CA1305: Specify IFormatProvider
+dotnet_diagnostic.CA1305.severity = none
+
+# CA1062: Validate arguments of public methods
+# Nothing here is a library with external callers.
+dotnet_diagnostic.CA1062.severity = none
+
+# CA1303: Do not pass literals as localized parameters
+# The tool prints to stdout; there is nothing to localise.
+dotnet_diagnostic.CA1303.severity = none
+
+# CA2007: Consider calling ConfigureAwait on the awaited task
+# Kept off rather than flipped on: the tool has no `await` today, and a CLI application has no
+# synchronisation context to escape. Revisit if async ever appears here.
+dotnet_diagnostic.CA2007.severity = none
+
+# CA1507: Use nameof to express symbol names
+dotnet_diagnostic.CA1507.severity = suggestion
+
+# CA1806: Do not ignore method results
+dotnet_diagnostic.CA1806.severity = suggestion
+
+# CA1822: Mark members as static
+dotnet_diagnostic.CA1822.severity = none
+
+# CA1826: Do not use Enumerable method on indexable collections
+dotnet_diagnostic.CA1826.severity = suggestion
+
+# CA1859: Use concrete types when possible for improved performance
+dotnet_diagnostic.CA1859.severity = suggestion
+
+# CA1860: Avoid using 'Enumerable.Any()' extension method
+dotnet_diagnostic.CA1860.severity = suggestion
+
+# CA1861: Avoid constant arrays as arguments
+dotnet_diagnostic.CA1861.severity = suggestion
+
+# CA2016: Forward the 'CancellationToken' parameter to methods
+dotnet_diagnostic.CA2016.severity = suggestion
+
+# CA2021: Do not call Enumerable.Cast<T> or Enumerable.OfType<T> with incompatible types
+dotnet_diagnostic.CA2021.severity = none
+
+# CA2201: Do not raise reserved exception types
+dotnet_diagnostic.CA2201.severity = warning
+
+# CA2208: Instantiate argument exceptions correctly
+dotnet_diagnostic.CA2208.severity = suggestion
+
+# CS8981: The type name only contains lower-cased ascii characters
+# `g0v0` is the organisation prefix and is deliberately lowercase.
+dotnet_diagnostic.CS8981.severity = none

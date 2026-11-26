@@ -1,5 +1,23 @@
 root = true
 
+# ────────────────────────────────────────────────────────────────────────────────────────────────
+#  Roslyn (dotnet build / `dotnet format`), the IDE daemon (VS, Rider) and ReSharper's
+#  command-line InspectCode each read different files:
+#
+#    * this file             — formatting, style preferences, naming rules, and the severity of
+#                              every naming rule (only .editorconfig can express those per rule);
+#    * CodeAnalysis/g0v0.globalconfig — the severity ladder for everything else, so the same set of
+#                              diagnostics is on in the IDE and in `dotnet build`;
+#    * g0v0.LocalisationChecker.sln.DotSettings — the handful of severities and switches that have
+#                              no editorconfig form at all.
+#
+#  The split is deliberate and follows how each tool actually reads configuration: **every
+#  preference lives here**, including the `resharper_csharp_*` mirrors, and ReSharper 2026.2 reads
+#  the `dotnet_naming_*` block itself — so the naming scheme is stated once, not twice. Only
+#  inspection severities (which ReSharper stores nowhere else), generated-code masks, and the one
+#  preference whose direction differs by engine (see `var`) live in the DotSettings file.
+# ────────────────────────────────────────────────────────────────────────────────────────────────
+
 [*]
 charset = utf-8
 end_of_line = lf
@@ -19,21 +37,221 @@ indent_size = 2
 trim_trailing_whitespace = false
 
 [*.cs]
-csharp_style_namespace_declarations = file_scoped:suggestion
-csharp_using_directive_placement = outside_namespace:suggestion
-csharp_new_line_before_open_brace = all
-dotnet_sort_system_directives_first = true
-csharp_style_var_for_built_in_types = false:suggestion
-csharp_style_var_when_type_is_apparent = true:suggestion
-dotnet_style_qualification_for_field = false:suggestion
-dotnet_style_qualification_for_property = false:suggestion
-dotnet_style_qualification_for_method = false:suggestion
-dotnet_style_readonly_field = true:suggestion
 
-# Keep code-style diagnostics advisory; compiler warnings remain errors.
-dotnet_diagnostic.IDE1006.severity = suggestion
-dotnet_diagnostic.IDE0005.severity = suggestion
-dotnet_diagnostic.IDE0073.severity = suggestion
-dotnet_diagnostic.CA1062.severity = none
-dotnet_diagnostic.CA1303.severity = none
-dotnet_diagnostic.CA2007.severity = none
+# ── Formatting ──────────────────────────────────────────────────────────────────────────────────
+
+csharp_indent_case_contents = true
+csharp_indent_case_contents_when_block = false
+csharp_indent_labels = no_change
+csharp_indent_switch_labels = true
+
+csharp_new_line_before_catch = true
+csharp_new_line_before_else = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_open_brace = all
+csharp_new_line_between_query_expression_clauses = true
+
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+csharp_space_after_cast = false
+csharp_space_after_colon_in_inheritance_clause = true
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_before_colon_in_inheritance_clause = true
+csharp_space_between_method_call_empty_parameter_list_parentheses = false
+csharp_space_between_method_call_name_and_opening_parenthesis = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_method_declaration_empty_parameter_list_parentheses = false
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+
+csharp_preserve_single_line_blocks = true
+csharp_preserve_single_line_statements = true
+csharp_prefer_braces = false:none
+
+csharp_trailing_comma_in_multiline_lists = true
+
+# ── Style preferences ───────────────────────────────────────────────────────────────────────────
+
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_predefined_type_for_member_access = true:warning
+
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = true:none
+csharp_style_var_elsewhere = false:warning
+
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+csharp_preferred_modifier_order = public,private,protected,internal,new,abstract,virtual,sealed,override,static,readonly,extern,unsafe,volatile,async:warning
+
+csharp_style_expression_bodied_accessors = true:warning
+csharp_style_expression_bodied_constructors = false:none
+csharp_style_expression_bodied_indexers = true:warning
+csharp_style_expression_bodied_methods = false:silent
+csharp_style_expression_bodied_operators = true:warning
+csharp_style_expression_bodied_properties = true:warning
+csharp_style_expression_bodied_local_functions = true:silent
+
+dotnet_style_object_initializer = true:silent
+dotnet_style_collection_initializer = true:silent
+dotnet_style_prefer_inferred_anonymous_type_member_names = true:warning
+dotnet_style_prefer_conditional_expression_over_assignment = true:silent
+dotnet_style_prefer_conditional_expression_over_return = true:silent
+dotnet_style_prefer_compound_assignment = true:silent
+
+dotnet_style_coalesce_expression = true:silent
+dotnet_style_null_propagation = true:silent
+csharp_style_pattern_matching_over_is_with_cast_check = true:warning
+csharp_style_pattern_matching_over_as_with_null_check = true:silent
+csharp_style_throw_expression = true:silent
+csharp_style_conditional_delegate_call = true:warning
+
+dotnet_style_readonly_field = true:silent
+dotnet_code_quality_unused_parameters = non_public:silent
+csharp_style_unused_value_expression_statement_preference = discard_variable:silent
+csharp_style_unused_value_assignment_preference = discard_variable:warning
+
+csharp_style_inlined_variable_declaration = true:silent
+csharp_style_deconstructed_variable_declaration = true:silent
+
+dotnet_style_prefer_inferred_tuple_names = true:warning
+csharp_prefer_simple_default_expression = true:warning
+csharp_style_pattern_local_over_anonymous_function = true:warning
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:silent
+
+csharp_prefer_static_local_function = true:silent
+csharp_prefer_simple_using_statement = true:silent
+csharp_style_prefer_index_operator = true:silent
+csharp_style_prefer_range_operator = true:silent
+csharp_style_prefer_switch_expression = false:none
+csharp_style_prefer_pattern_matching = false:none
+
+# A constructor whose body does nothing but assign fields is folded into a primary constructor.
+# The counterpart is ConvertToPrimaryConstructor=WARNING in the DotSettings file; osu turns both off
+# because C# 14 `field`-backed properties made this inspection noisier there. This project wants
+# the shorter form, so both engines are switched on.
+csharp_style_prefer_primary_constructors = true:warning
+dotnet_style_prefer_auto_properties = true:silent
+
+# Target-typed `new()` is the house style (`private static readonly Regex snake_case = new(...)`).
+# ReSharper's counterpart is resharper_csharp_object_creation_when_type_evident below — both sides
+# must point the same way or every field initialiser is reported by one tool and not the other.
+csharp_style_implicit_object_creation_when_type_is_apparent = true:warning
+
+# Collection expressions (`[..]`) everywhere a list, array or JSON node collection is built. This is
+# the one place where the project deliberately diverges from osu, which silences ReSharper's
+# UseCollectionExpression while leaving Roslyn's default at `suggestion`; here both are `warning`.
+csharp_style_prefer_collection_expression = true:warning
+
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+
+# ── ReSharper mirror of the syntax-style options above ──────────────────────────────────────────
+# ReSharper understands these property names itself (they are documented per option), and they take
+# precedence over the same preference stored in a .DotSettings file. Stating them here means the
+# preference has one home rather than two. `true`/`false` is the spelling these properties take —
+# the older `Add`/`Remove` macros belong to the DotSettings file, not here.
+
+resharper_csharp_namespace_body = file_scoped
+resharper_csharp_object_creation_when_type_evident = target_typed
+resharper_csharp_trailing_comma_in_multiline_lists = true
+resharper_csharp_trailing_comma_in_singleline_lists = false
+resharper_csharp_method_or_operator_body = block_body
+resharper_csharp_local_function_body = expression_body
+
+# ── Naming ─────────────────────────────────────────────────────────────────────────────────────
+#
+# osu's scheme, unchanged in substance, and stated once: the `dotnet_naming_*` rules below are the
+# only copy, since ReSharper reads them too. The third column names the ReSharper policy that
+# expresses the same thing in the *UI*, so a reviewer can confirm the two tools are describing one
+# rule rather than two that happen to look alike.
+#
+#   symbol                                   Roslyn style   ReSharper policy
+#   public/internal/protected property       pascal_case    internal/protected/public properties
+#   public/internal/protected method/event   pascal_case    internal/protected/public methods, Events
+#   private field/property/method/event      camel_case     Instance fields (private),
+#                                                           Static fields (private), private properties,
+#                                                           private methods
+#   private const                            all_lower      Constant fields (private)          [aa_bb]
+#   private static readonly                  all_lower      Static readonly fields (private)   [aa_bb]
+#   local const                              all_lower      Local constants                    [aa_bb]
+#   non-private const                        all_upper      Constant fields (not private)      [AA_BB]
+#   non-private static readonly              all_upper      Static readonly fields (not private)[AA_BB]
+#   local function                           camel_case     Local functions                    [aaBb]
+#   parameter / local / type parameter       camel_case     (ReSharper defaults)
+
+dotnet_naming_style.pascalcase.capitalization = pascal_case
+
+dotnet_naming_symbols.public_members.applicable_accessibilities = public,internal,protected,protected_internal,private_protected
+dotnet_naming_symbols.public_members.applicable_kinds = property,method,field,event
+dotnet_naming_rule.public_members_pascalcase.severity = error
+dotnet_naming_rule.public_members_pascalcase.symbols = public_members
+dotnet_naming_rule.public_members_pascalcase.style = pascalcase
+
+dotnet_naming_style.camelcase.capitalization = camel_case
+
+dotnet_naming_symbols.private_members.applicable_accessibilities = private
+dotnet_naming_symbols.private_members.applicable_kinds = property,method,field,event
+dotnet_naming_rule.private_members_camelcase.severity = warning
+dotnet_naming_rule.private_members_camelcase.symbols = private_members
+dotnet_naming_rule.private_members_camelcase.style = camelcase
+
+dotnet_naming_symbols.local_function.applicable_kinds = local_function
+dotnet_naming_rule.local_function_camelcase.severity = warning
+dotnet_naming_rule.local_function_camelcase.symbols = local_function
+dotnet_naming_rule.local_function_camelcase.style = camelcase
+
+# Added relative to osu: ReSharper inspects parameters, locals and type parameters by default, so
+# leaving Roslyn silent about them would mean two different answers for the same file.
+dotnet_naming_symbols.parameters.applicable_kinds = parameter
+dotnet_naming_rule.parameters_camelcase.severity = warning
+dotnet_naming_rule.parameters_camelcase.symbols = parameters
+dotnet_naming_rule.parameters_camelcase.style = camelcase
+
+dotnet_naming_symbols.locals.applicable_kinds = local
+dotnet_naming_rule.locals_camelcase.severity = warning
+dotnet_naming_rule.locals_camelcase.symbols = locals
+dotnet_naming_rule.locals_camelcase.style = camelcase
+
+dotnet_naming_style.all_lower.capitalization = all_lower
+dotnet_naming_style.all_lower.word_separator = _
+
+dotnet_naming_symbols.private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.private_constants.required_modifiers = const
+dotnet_naming_symbols.private_constants.applicable_kinds = field
+dotnet_naming_rule.private_const_all_lower.severity = warning
+dotnet_naming_rule.private_const_all_lower.symbols = private_constants
+dotnet_naming_rule.private_const_all_lower.style = all_lower
+
+dotnet_naming_symbols.private_static_readonly.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly.required_modifiers = static,readonly
+dotnet_naming_symbols.private_static_readonly.applicable_kinds = field
+dotnet_naming_rule.private_static_readonly_all_lower.severity = warning
+dotnet_naming_rule.private_static_readonly_all_lower.symbols = private_static_readonly
+dotnet_naming_rule.private_static_readonly_all_lower.style = all_lower
+
+dotnet_naming_symbols.local_constants.applicable_kinds = local
+dotnet_naming_symbols.local_constants.required_modifiers = const
+dotnet_naming_rule.local_const_all_lower.severity = warning
+dotnet_naming_rule.local_const_all_lower.symbols = local_constants
+dotnet_naming_rule.local_const_all_lower.style = all_lower
+
+dotnet_naming_style.all_upper.capitalization = all_upper
+dotnet_naming_style.all_upper.word_separator = _
+
+dotnet_naming_symbols.public_constants.applicable_accessibilities = public,internal,protected,protected_internal,private_protected
+dotnet_naming_symbols.public_constants.required_modifiers = const
+dotnet_naming_symbols.public_constants.applicable_kinds = field
+dotnet_naming_rule.public_const_all_upper.severity = warning
+dotnet_naming_rule.public_const_all_upper.symbols = public_constants
+dotnet_naming_rule.public_const_all_upper.style = all_upper
+
+dotnet_naming_symbols.public_static_readonly.applicable_accessibilities = public,internal,protected,protected_internal,private_protected
+dotnet_naming_symbols.public_static_readonly.required_modifiers = static,readonly
+dotnet_naming_symbols.public_static_readonly.applicable_kinds = field
+dotnet_naming_rule.public_static_readonly_all_upper.severity = warning
+dotnet_naming_rule.public_static_readonly_all_upper.symbols = public_static_readonly
+dotnet_naming_rule.public_static_readonly_all_upper.style = all_upper

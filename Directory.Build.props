@@ -33,4 +33,24 @@
     <VersionPrefix>0.1.0</VersionPrefix>
   </PropertyGroup>
 
+  <!--
+    Documentation output is not wanted for its own sake: IDE0005 ("remove unnecessary using") is only
+    reported while a documentation file is generated, and with EnforceCodeStyleInBuild that
+    difference meant the IDE flagged unused usings that `dotnet build` never saw. The public surface
+    of this tool is its command line, so CS1591 (missing XML comment) is suppressed.
+  -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Label="Code Analysis">
+    <!--
+      Rider compatibility: a file is only treated as a global analyser config when it is named
+      `*.globalconfig` *and* lives under the project, or when it is referenced like this. Referencing
+      it explicitly keeps the severities identical in Rider, in `dotnet build` and in `dotnet format`.
+    -->
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)CodeAnalysis\g0v0.globalconfig" />
+  </ItemGroup>
+
 </Project>
