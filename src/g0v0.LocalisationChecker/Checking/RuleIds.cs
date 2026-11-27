@@ -116,7 +116,7 @@ internal static class RuleIds
     /// here, so the two can never disagree about where to look.
     /// </summary>
     public const string DOCUMENTATION_URL =
-        "https://github.com/GooGuTeam/g0v0-l10n-checker/blob/main/README.md#rules";
+        "https://github.com/g0v0-team/g0v0-l10n-checker/blob/main/README.md#rules";
 
     /// <summary>Long-form help for one rule, used as the <c>help.text</c> of a SARIF rule.</summary>
     public static string Help(string ruleId)

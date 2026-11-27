@@ -4,7 +4,7 @@ name: Localisation check
 #
 #   jobs:
 #     localisation:
-#       uses: GooGuTeam/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
+#       uses: g0v0-team/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
 #       permissions:
 #         contents: read
 #         security-events: write   # only needed to publish the findings to code scanning
@@ -24,12 +24,12 @@ name: Localisation check
 #
 #   jobs:
 #     localisation:
-#       uses: GooGuTeam/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
+#       uses: g0v0-team/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
 #       permissions:
 #         contents: read
 #         security-events: write
 #       with:
-#         osu-repository: GooGuTeam/g0v0
+#         osu-repository: g0v0-team/g0v0
 #         osu-ref: v2
 #         resources-ref: ${{ github.sha }}   # the commit under test, never a derived default
 #         sarif-source: resources
@@ -60,7 +60,7 @@ on:
         description: Repository holding the .resx files.
         type: string
         required: false
-        default: GooGuTeam/g0v0-resources
+        default: g0v0-team/g0v0-resources
       resources-ref:
         description: Ref of the resources repository, as a git ref. Empty takes a Resources-Ref line from the pull request description, and otherwise the newest resources on a pull request or the tag v<G0V0ResourcesVersion>-g0v0 outside one.
         type: string
@@ -98,11 +98,11 @@ on:
       osu-repository:
         description: osu! repository to check.
         type: string
-        default: GooGuTeam/g0v0
+        default: g0v0-team/g0v0
       resources-repository:
         description: Repository holding the .resx files.
         type: string
-        default: GooGuTeam/g0v0-resources
+        default: g0v0-team/g0v0-resources
       resources-ref:
         description: Ref of the resources repository. Empty uses the tag v<G0V0ResourcesVersion>-g0v0, a manual run never being a pull request.
         type: string
@@ -324,7 +324,7 @@ jobs:
       - name: Check out the checker
         uses: actions/checkout@v7
         with:
-          repository: GooGuTeam/g0v0-l10n-checker
+          repository: g0v0-team/g0v0-l10n-checker
           path: checker
 
       - uses: actions/setup-dotnet@v6

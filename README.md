@@ -37,7 +37,7 @@ Real examples this tool finds in the current checkouts:
 ## Quick start
 
 ```bash
-git clone https://github.com/GooGuTeam/g0v0-l10n-checker
+git clone https://github.com/g0v0-team/g0v0-l10n-checker
 cd g0v0-l10n-checker
 
 # against the default local layout (D:/Projects/osu and D:/Projects/osu-resources)
@@ -186,7 +186,7 @@ Add a pre-build check to the osu! repository with a single job and no inputs:
 ```yaml
 jobs:
   localisation:
-    uses: GooGuTeam/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
+    uses: g0v0-team/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
     permissions:
       contents: read
       security-events: write   # only for the code scanning upload
@@ -258,13 +258,13 @@ not the check.
 
 ### The resources side
 
-`GooGuTeam/g0v0-resources` calls the same workflow, but it is the mirror image: it *is* the resources
+`g0v0-team/g0v0-resources` calls the same workflow, but it is the mirror image: it *is* the resources
 repository, so it has to name the osu! side rather than being assumed to be it.
 
 ```yaml
 jobs:
   localisation:
-    uses: GooGuTeam/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
+    uses: g0v0-team/g0v0-l10n-checker/.github/workflows/localisation-check.yml@main
     permissions:
       contents: read
       security-events: write
